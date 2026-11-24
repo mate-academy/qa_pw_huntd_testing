@@ -1,0 +1,59 @@
+/**
+ * Page object для гостевого окна.
+ * Все объекты делят встроенную фикстуру page: одна вкладка и никаких cookie.
+ * Сценарий залогиненного пользователя берёт страницы из session, не отсюда.
+ * Защищённая страница в этом окне уводит на /sign-in.
+ */
+import { test as base } from '@playwright/test';
+import { SignUpPage } from '../../../src/ui/pages/auth/SignUpPage';
+import { SignInPage } from '../../../src/ui/pages/auth/SignInPage';
+import { ForgotPasswordPage } from '../../../src/ui/pages/auth/ForgotPasswordPage';
+import { ChooseProfilePage } from '../../../src/ui/pages/profile/ChooseProfilePage';
+import { CandidateProfilePage } from '../../../src/ui/pages/profile/CandidateProfilePage';
+import { JobExpectationsPage } from '../../../src/ui/pages/profile/JobExpectationsPage';
+import { ExperiencePage } from '../../../src/ui/pages/profile/ExperiencePage';
+import { RecruiterProfilePage } from '../../../src/ui/pages/profile/RecruiterProfilePage';
+
+export const test = base.extend<{
+  signUpPage: SignUpPage,
+  signInPage: SignInPage,
+  forgotPasswordPage: ForgotPasswordPage,
+  chooseProfilePage: ChooseProfilePage,
+  candidateProfilePage: CandidateProfilePage,
+  jobExpectationsPage: JobExpectationsPage,
+  experiencePage: ExperiencePage,
+  recruiterProfilePage: RecruiterProfilePage,
+}>({
+  /** Страница регистрации /sign-up. */
+  signUpPage: async ({ page }, use) => {
+    await use(new SignUpPage(page));
+  },
+  /** Страница входа /sign-in. */
+  signInPage: async ({ page }, use) => {
+    await use(new SignInPage(page));
+  },
+  /** Страница восстановления пароля /forgot-password. */
+  forgotPasswordPage: async ({ page }, use) => {
+    await use(new ForgotPasswordPage(page));
+  },
+  /** Выбор роли кандидата или рекрутера /choose-profile. */
+  chooseProfilePage: async ({ page }, use) => {
+    await use(new ChooseProfilePage(page));
+  },
+  /** Профиль кандидата /profile/candidate. Без cookie открывается sign-in. */
+  candidateProfilePage: async ({ page }, use) => {
+    await use(new CandidateProfilePage(page));
+  },
+  /** Ожидания кандидата /profile/candidate/job-expectations. Без cookie открывается sign-in. */
+  jobExpectationsPage: async ({ page }, use) => {
+    await use(new JobExpectationsPage(page));
+  },
+  /** Опыт кандидата /profile/candidate/experience. Без cookie открывается sign-in. */
+  experiencePage: async ({ page }, use) => {
+    await use(new ExperiencePage(page));
+  },
+  /** Профиль рекрутера /profile/recruiter. Без cookie открывается sign-in. */
+  recruiterProfilePage: async ({ page }, use) => {
+    await use(new RecruiterProfilePage(page));
+  },
+});

@@ -1,0 +1,32 @@
+{
+  "name": "qa_pw_huntd_testing",
+  "version": "1.0.0",
+  "description": "To see the description of the task assignment [follow the link](https://github.com/mate-academy/qa_pw_huntd_testing/blob/main/TaskDescription.md).",
+  "main": "index.js",
+  "scripts": {
+    "test:ui": "playwright test --ui",
+    "test:allurerm": "node -e \"require('fs').rmSync('allure-results',{recursive:true,force:true})\" && playwright test & allure serve allure-results",
+    "test:allure": "playwright test & allure serve allure-results",
+    "test:smoke": "playwright test --grep @smoke",
+    "test:negative": "playwright test --grep @negative"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/suprun-anna/qa_pw_huntd_testing.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/suprun-anna/qa_pw_huntd_testing/issues"
+  },
+  "homepage": "https://github.com/suprun-anna/qa_pw_huntd_testing#readme",
+  "devDependencies": {
+    "@faker-js/faker": "^10.6.0",
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^26.6.6",
+    "allure-playwright": "^3.15.0",
+    "dotenv": "^18.0.10"
+  }
+}
