@@ -1,8 +1,9 @@
 import { LABEL, mark, test } from '../../../../_fixtures/index';
-import { openExperience } from '../../../../../src/ui/actions/candidateExperience';
+import { ExperiencePage } from '../../../../../src/ui/pages/profile/ExperiencePage';
 import { ERROR, WORK, period } from '../../../../../src/common/testData/workExperience';
 
 test.describe.configure({ timeout: 60_000 });
+test.use({ users: ['draft'] });
 
 const ready = {
   role: WORK.role,
@@ -12,14 +13,17 @@ const ready = {
 };
 
 test('User sees upload and add manually', mark(LABEL.smoke), async ({ session }) => {
-  const experience = await openExperience(session);
+  const experience = session.at(ExperiencePage);
+  await experience.open();
 
   await experience.header.assertVisible();
+  await experience.header.assertDraft();
   await experience.assertVisible();
 });
 
 test('User sees an empty manual form', mark(LABEL.normalPositive), async ({ session }) => {
-  const experience = await openExperience(session);
+  const experience = session.at(ExperiencePage);
+  await experience.open();
 
   await experience.form.addManually();
 
@@ -27,7 +31,8 @@ test('User sees an empty manual form', mark(LABEL.normalPositive), async ({ sess
 });
 
 test('A filled manual form continues to bio', mark(LABEL.smoke), async ({ session }) => {
-  const experience = await openExperience(session);
+  const experience = session.at(ExperiencePage);
+  await experience.open();
 
   await experience.form.addManually();
   await experience.form.fillWorkplace({ ...ready, description: WORK.description });
@@ -45,7 +50,8 @@ test('A filled manual form continues to bio', mark(LABEL.smoke), async ({ sessio
 });
 
 test('Achievements are optional', mark(LABEL.normalPositive), async ({ session }) => {
-  const experience = await openExperience(session);
+  const experience = session.at(ExperiencePage);
+  await experience.open();
 
   await experience.form.addManually();
   await experience.form.fillWorkplace(ready);
@@ -94,7 +100,8 @@ test.describe('Required fields', () => {
 
   for (const { name, fill, shown } of cases) {
     test(name, mark(LABEL.normalNegative), async ({ session }) => {
-      const experience = await openExperience(session);
+      const experience = session.at(ExperiencePage);
+      await experience.open();
 
       await experience.form.addManually();
       await experience.form.fillWorkplace(fill);
@@ -108,7 +115,8 @@ test.describe('Required fields', () => {
 });
 
 test('Cancel returns to upload and add manually', mark(LABEL.normalPositive), async ({ session }) => {
-  const experience = await openExperience(session);
+  const experience = session.at(ExperiencePage);
+  await experience.open();
 
   await experience.form.addManually();
   await experience.form.fillRole(WORK.role);
@@ -122,7 +130,8 @@ test('Cancel returns to upload and add manually', mark(LABEL.normalPositive), as
 test('The form can be deleted with the trash button', mark(LABEL.normalPositive), async ({
   session,
 }) => {
-  const experience = await openExperience(session);
+  const experience = session.at(ExperiencePage);
+  await experience.open();
 
   await experience.form.addManually();
   await experience.form.fillRole(WORK.role);
@@ -134,7 +143,8 @@ test('The form can be deleted with the trash button', mark(LABEL.normalPositive)
 test('A saved workplace can be deleted with the trash button', mark(LABEL.normalPositive), async ({
   session,
 }) => {
-  const experience = await openExperience(session);
+  const experience = session.at(ExperiencePage);
+  await experience.open();
 
   await experience.form.addManually();
   await experience.form.fillWorkplace(ready);
@@ -153,7 +163,8 @@ test('A saved workplace can be deleted with the trash button', mark(LABEL.normal
 test('Spaces in role and company are not saved', mark(LABEL.normalNegative), async ({
   session,
 }) => {
-  const experience = await openExperience(session);
+  const experience = session.at(ExperiencePage);
+  await experience.open();
 
   await experience.form.addManually();
   await experience.form.fillWorkplace({

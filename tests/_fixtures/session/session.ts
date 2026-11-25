@@ -7,9 +7,10 @@
  *
  * Сессия не знает список страниц. Класс окна лежит в UserSession.js:
  * тест берёт страницу через session.at(PageClass).
+ * Какой аккаунт сидит в окне, решает список users: registered, candidate, draft, recruiter.
  */
 import { test as base, type TestInfo } from '@playwright/test';
-import { type RegisteredUser } from '../data/users';
+import { type AccountUser } from '../data/userTypes';
 import { Session } from './UserSession';
 
 /**
@@ -32,32 +33,34 @@ const CONTEXT_OPTION_KEYS = [
 export const test = base.extend<{
   session: Session,
   sessions: Session[],
-  registeredUsers: RegisteredUser[],
+  accounts: AccountUser[],
 }>({
   /** Первое окно из sessions. Для теста, которому нужен один залогиненный пользователь. */
   session: async ({ sessions }, use) => {
     await use(sessions[0]);
   },
   /**
-   * По окну на каждого пользователя из registeredUsers.
+   * По окну на каждый аккаунт из accounts.
+   * Вид аккаунта задаётся списком users в тесте.
    * Окна закрываются после теста, в том числе если тест упал.
    */
-  sessions: async ({ browser, registeredUsers }, use, testInfo) => {
+  sessions: async ({ browser, accounts }, use, testInfo) => {
     const contexts = [];
 
     try {
       const sessions = [];
 
-      for (let i = 0; i < registeredUsers.length; i++) {
-        const user = registeredUsers[i];
+      for (let i = 0; i < accounts.length; i++) {
+        const user = accounts[i];
         const context = await browser.newContext({
           ...contextOptions(testInfo),
           storageState: user.storageState,
         });
         const page = await context.newPage();
+        
         // Один пользователь не нумеруется: шаг остаётся «Open page».
         // Двое и больше различаются в отчёте как User 1, User 2.
-        const userId = registeredUsers.length > 1 ? i + 1 : 0;
+        const userId = accounts.length > 1 ? i + 1 : 0;
 
         contexts.push(context);
         sessions.push(new Session(user, page, userId));

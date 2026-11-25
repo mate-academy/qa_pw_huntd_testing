@@ -47,6 +47,42 @@ export class AuthorizedHeader extends BaseHeader {
     });
   }
 
+  async assertDraft() {
+    await this.step('Assert profile status is draft', async () => {
+      await expect(this.root.getByText('Draft', { exact: true })).toBeVisible();
+    });
+  }
+
+  async assertNoDraft() {
+    await this.step('Assert profile status is not draft', async () => {
+      await expect(this.root.getByText('Draft', { exact: true })).toBeHidden();
+    });
+  }
+
+  async assertInReview() {
+    await this.step('Assert profile status is in review', async () => {
+      await expect(this.root.getByText('In review', { exact: true })).toBeVisible();
+    });
+  }
+
+  async assertNoInReview() {
+    await this.step('Assert profile status is not in review', async () => {
+      await expect(this.root.getByText('In review', { exact: true })).toBeHidden();
+    });
+  }
+
+  async assertEmptyAvatar() {
+    await this.step('Assert avatar is empty', async () => {
+      await expect(this.#avatar).toHaveClass(/userAvatarEmpty/);
+    });
+  }
+
+  async assertAvatarPhoto() {
+    await this.step('Assert avatar shows a photo', async () => {
+      await expect(this.#avatar).not.toHaveClass(/userAvatarEmpty/);
+    });
+  }
+
   async assertUserVisible() {
     await this.step('Assert profile and avatar are visible', async () => {
       await expect(this.#profileButton).toBeVisible();

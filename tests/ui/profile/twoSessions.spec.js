@@ -3,7 +3,7 @@ import { ChooseProfilePage } from '../../../src/ui/pages/profile/ChooseProfilePa
 import { CandidateProfilePage } from '../../../src/ui/pages/profile/CandidateProfilePage';
 import { RecruiterProfilePage } from '../../../src/ui/pages/profile/RecruiterProfilePage';
 
-test.use({ usersNumber: 2 });
+test.use({ users: ['registered', 'registered'] });
 
 test('Each user chooses a role in their own session', mark(LABEL.normalPositive), async ({
   sessions,

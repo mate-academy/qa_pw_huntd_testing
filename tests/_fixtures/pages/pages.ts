@@ -12,6 +12,9 @@ import { ChooseProfilePage } from '../../../src/ui/pages/profile/ChooseProfilePa
 import { CandidateProfilePage } from '../../../src/ui/pages/profile/CandidateProfilePage';
 import { JobExpectationsPage } from '../../../src/ui/pages/profile/JobExpectationsPage';
 import { ExperiencePage } from '../../../src/ui/pages/profile/ExperiencePage';
+import { BioPage } from '../../../src/ui/pages/profile/BioPage';
+import { ContactsPage } from '../../../src/ui/pages/profile/ContactsPage';
+import { FeedbackPage } from '../../../src/ui/pages/profile/FeedbackPage';
 import { RecruiterProfilePage } from '../../../src/ui/pages/profile/RecruiterProfilePage';
 
 export const test = base.extend<{
@@ -22,6 +25,9 @@ export const test = base.extend<{
   candidateProfilePage: CandidateProfilePage,
   jobExpectationsPage: JobExpectationsPage,
   experiencePage: ExperiencePage,
+  bioPage: BioPage,
+  contactsPage: ContactsPage,
+  feedbackPage: FeedbackPage,
   recruiterProfilePage: RecruiterProfilePage,
 }>({
   /** Страница регистрации /sign-up. */
@@ -51,6 +57,18 @@ export const test = base.extend<{
   /** Опыт кандидата /profile/candidate/experience. Без cookie открывается sign-in. */
   experiencePage: async ({ page }, use) => {
     await use(new ExperiencePage(page));
+  },
+  /** Bio кандидата /profile/candidate/bio. Без cookie открывается sign-in. */
+  bioPage: async ({ page }, use) => {
+    await use(new BioPage(page));
+  },
+  /** Контакты кандидата /profile/contacts?preview=candidate. Без cookie открывается sign-in. */
+  contactsPage: async ({ page }, use) => {
+    await use(new ContactsPage(page));
+  },
+  /** Отзыв кандидата /profile/feedback?preview=candidate. Без cookie открывается sign-in. */
+  feedbackPage: async ({ page }, use) => {
+    await use(new FeedbackPage(page));
   },
   /** Профиль рекрутера /profile/recruiter. Без cookie открывается sign-in. */
   recruiterProfilePage: async ({ page }, use) => {

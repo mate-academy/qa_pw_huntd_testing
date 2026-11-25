@@ -1,5 +1,5 @@
 import { faker } from '@faker-js/faker';
-import { SYMBOLS } from './passwordRules';
+import { SYMBOLS } from '../passwordRules';
 
 // Алфавиты разделены по типам символов. Выключенный тип не входит в набор,
 // поэтому он не может случайно попасть в пароль.

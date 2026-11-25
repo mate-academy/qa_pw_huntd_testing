@@ -1,6 +1,6 @@
-import { LABEL, mark, test } from '../../../_fixtures/index';
-import { ROLES, ROLE, SKILLS, EXTRA_SKILL } from '../../../../src/common/testData/candidateProfile';
-import { CandidateProfilePage } from '../../../../src/ui/pages/profile/CandidateProfilePage';
+import { LABEL, mark, test } from '../../../../_fixtures/index';
+import { ROLES, ROLE, SKILLS, EXTRA_SKILL } from '../../../../../src/common/testData/candidateProfile';
+import { CandidateProfilePage } from '../../../../../src/ui/pages/profile/CandidateProfilePage';
 
 const [javascript, typescript, python] = SKILLS;
 

@@ -1,5 +1,5 @@
 import { LABEL, mark, test } from '../../../../_fixtures/index';
-import { openExperience } from '../../../../../src/ui/actions/candidateExperience';
+import { ExperiencePage } from '../../../../../src/ui/pages/profile/ExperiencePage';
 import {
   CURRENT_YEAR,
   ERROR,
@@ -9,6 +9,7 @@ import {
 } from '../../../../../src/common/testData/workExperience';
 
 test.describe.configure({ timeout: 60_000 });
+test.use({ users: ['draft'] });
 
 const ready = {
   role: WORK.role,
@@ -19,7 +20,8 @@ const ready = {
 test('A month can be found by its English name', mark(LABEL.normalPositive), async ({
   session,
 }) => {
-  const experience = await openExperience(session);
+  const experience = session.at(ExperiencePage);
+  await experience.open();
 
   await experience.form.addManually();
   await experience.form.searchMonth('startMonth', 'mar');
@@ -32,7 +34,8 @@ test('A month can be found by its English name', mark(LABEL.normalPositive), asy
 });
 
 test('The full month list is in English', mark(LABEL.normalPositive), async ({ session }) => {
-  const experience = await openExperience(session);
+  const experience = session.at(ExperiencePage);
+  await experience.open();
 
   await experience.form.addManually();
   await experience.form.searchMonth('startMonth', '');
@@ -41,7 +44,8 @@ test('The full month list is in English', mark(LABEL.normalPositive), async ({ s
 });
 
 test('A month can be found by its number', mark(LABEL.normalPositive), async ({ session }) => {
-  const experience = await openExperience(session);
+  const experience = session.at(ExperiencePage);
+  await experience.open();
 
   await experience.form.addManually();
   await experience.form.searchMonth('startMonth', '1');
@@ -53,7 +57,8 @@ test('A month can be found by its number', mark(LABEL.normalPositive), async ({ 
 test('End month can be found by its English name', mark(LABEL.normalPositive), async ({
   session,
 }) => {
-  const experience = await openExperience(session);
+  const experience = session.at(ExperiencePage);
+  await experience.open();
 
   await experience.form.addManually();
   await experience.form.chooseEndDate();
@@ -63,7 +68,8 @@ test('End month can be found by its English name', mark(LABEL.normalPositive), a
 });
 
 test('I’m working here hides the end date', mark(LABEL.normalPositive), async ({ session }) => {
-  const experience = await openExperience(session);
+  const experience = session.at(ExperiencePage);
+  await experience.open();
 
   await experience.form.addManually();
   await experience.form.assertWorkingHere();
@@ -75,7 +81,8 @@ test('I’m working here hides the end date', mark(LABEL.normalPositive), async 
 });
 
 test('An empty end date cannot be saved', mark(LABEL.normalNegative), async ({ session }) => {
-  const experience = await openExperience(session);
+  const experience = session.at(ExperiencePage);
+  await experience.open();
 
   await experience.form.addManually();
   await experience.form.fillWorkplace({
@@ -93,7 +100,8 @@ test('An empty end date cannot be saved', mark(LABEL.normalNegative), async ({ s
 test('An end date after the start date is saved', mark(LABEL.normalPositive), async ({
   session,
 }) => {
-  const experience = await openExperience(session);
+  const experience = session.at(ExperiencePage);
+  await experience.open();
   const end = { month: 'January', year: '2021' };
 
   await experience.form.addManually();
@@ -116,7 +124,8 @@ test('An end date after the start date is saved', mark(LABEL.normalPositive), as
 });
 
 test('An earlier end year stays on the form', mark(LABEL.normalNegative), async ({ session }) => {
-  const experience = await openExperience(session);
+  const experience = session.at(ExperiencePage);
+  await experience.open();
 
   await experience.form.addManually();
   await experience.form.fillWorkplace({
@@ -138,7 +147,8 @@ test('An earlier end year stays on the form', mark(LABEL.normalNegative), async 
 test('An earlier end month in the same year stays on the form', mark(LABEL.normalNegative), async ({
   session,
 }) => {
-  const experience = await openExperience(session);
+  const experience = session.at(ExperiencePage);
+  await experience.open();
 
   await experience.form.addManually();
   await experience.form.fillWorkplace({
@@ -158,7 +168,8 @@ test('An earlier end month in the same year stays on the form', mark(LABEL.norma
 });
 
 test('The same start and end month is saved', mark(LABEL.normalPositive), async ({ session }) => {
-  const experience = await openExperience(session);
+  const experience = session.at(ExperiencePage);
+  await experience.open();
   const end = { month: 'June', year: '2022' };
 
   await experience.form.addManually();
@@ -204,7 +215,8 @@ test.describe('Year boundaries', () => {
 
   for (const { name, year, error, stays } of cases) {
     test(name, mark(error || stays ? LABEL.normalNegative : LABEL.normalPositive), async ({ session }) => {
-      const experience = await openExperience(session);
+      const experience = session.at(ExperiencePage);
+      await experience.open();
 
       await experience.form.addManually();
       await experience.form.fillWorkplace({ ...ready, startYear: year });
@@ -234,7 +246,8 @@ test.describe('Year boundaries', () => {
 });
 
 test('A year with letters stays on the form', mark(LABEL.normalNegative), async ({ session }) => {
-  const experience = await openExperience(session);
+  const experience = session.at(ExperiencePage);
+  await experience.open();
 
   await experience.form.addManually();
   await experience.form.fillWorkplace({ ...ready, startYear: '20ab' });
@@ -248,7 +261,8 @@ test('A year with letters stays on the form', mark(LABEL.normalNegative), async 
 test('A year longer than four digits stays on the form', mark(LABEL.normalNegative), async ({
   session,
 }) => {
-  const experience = await openExperience(session);
+  const experience = session.at(ExperiencePage);
+  await experience.open();
 
   await experience.form.addManually();
   await experience.form.fillWorkplace({ ...ready, startYear: '20201' });

@@ -1,3 +1,4 @@
+import { request as apiRequest } from '@playwright/test';
 import { expect, testStep } from '../common/helpers/pw';
 import { GraphqlClient } from './GraphqlClient';
 import { SUCCESS_CODE } from './constants/responceCodes';
@@ -9,6 +10,20 @@ export class BaseApi {
     this.request = request;
     this.userId = userId;
     this.client = new GraphqlClient(request);
+  }
+
+  /**
+   * Клиент с cookie уже открытого окна.
+   * Фикстура request этих cookie не видит.
+   */
+  static async withStorage(storageState, run) {
+    const context = await apiRequest.newContext({ storageState });
+
+    try {
+      return await run(new this(context));
+    } finally {
+      await context.dispose();
+    }
   }
 
   async step(title, stepToRun) {

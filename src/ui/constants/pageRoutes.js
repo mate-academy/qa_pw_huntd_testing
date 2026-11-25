@@ -3,22 +3,32 @@ const BASE_URL = process.env.BASE_URL;
 export const PAGES = {
   home: BASE_URL,
   forCompanies: `${BASE_URL}/for-companies`,
+
   signIn: `${BASE_URL}/sign-in`,
   signUp: `${BASE_URL}/sign-up`,
   forgotPassword: `${BASE_URL}/forgot-password`,
-  chooseProfile: `${BASE_URL}/choose-profile`,
+
   candidates: `${BASE_URL}/candidates`,
   jobs: `${BASE_URL}/jobs`,
   chats: `${BASE_URL}/chats`,
+
   accountSettings: `${BASE_URL}/settings/social-profiles`,
+
+  chooseProfile: `${BASE_URL}/choose-profile`,
   candidateProfile: `${BASE_URL}/profile/candidate`,
   candidateJobExpectations: `${BASE_URL}/profile/candidate/job-expectations`,
   candidateExperience: `${BASE_URL}/profile/candidate/experience`,
   candidateBio: `${BASE_URL}/profile/candidate/bio`,
-  recruiterProfile: `${BASE_URL}/profile/recruiter`,
   candidateEditProfile: `${BASE_URL}/profile/candidate/speciality`,
+  candidateContacts: `${BASE_URL}/profile/contacts?preview=candidate`,
+  candidateFeedback: `${BASE_URL}/profile/feedback?preview=candidate`,
+  candidatePreview: `${BASE_URL}/profile-preview/candidate`,
+
+  recruiterProfile: `${BASE_URL}/profile/recruiter`,
   recruiterEditProfile: `${BASE_URL}/profile/recruiter/company-info`,
   recruiterContacts: `${BASE_URL}/profile/contacts?preview=recruiter`,
+
+
   recruiterPreview: `${BASE_URL}/profile-preview/recruiter`,
   hiringManagement: `${BASE_URL}/profile/hiring-management/hirings`,
   aboutUs: `${BASE_URL}/about-us`,

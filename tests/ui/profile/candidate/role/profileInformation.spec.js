@@ -1,7 +1,7 @@
-import { LABEL, mark, test } from '../../../_fixtures/index';
-import { saveProfileInformation } from '../../../../src/ui/actions/candidateProfile';
-import { POSITION, ROLE, SKILLS } from '../../../../src/common/testData/candidateProfile';
-import { CandidateProfilePage } from '../../../../src/ui/pages/profile/CandidateProfilePage';
+import { LABEL, mark, test } from '../../../../_fixtures/index';
+import { saveProfileInformation } from '../../../../../src/ui/actions/candidateProfile';
+import { POSITION, ROLE, SKILLS } from '../../../../../src/common/testData/candidateProfile';
+import { CandidateProfilePage } from '../../../../../src/ui/pages/profile/CandidateProfilePage';
 
 const MINIMUM_SKILLS = SKILLS.slice(0, 5);
 
