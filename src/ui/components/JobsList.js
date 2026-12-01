@@ -26,4 +26,20 @@ export class JobsList extends BaseComponent {
       await expect(this.cards.first()).toBeVisible();
     });
   }
+
+  async assertJobsMatchCategory(category) {
+    await test.step(`Verify displayed jobs match ${category} category`, async () => {
+      await this.assertJobsAreVisible();
+
+      const cardsCount = await this.getCardsCount();
+
+      expect(cardsCount).toBeGreaterThan(0);
+
+      for (let index = 0; index < cardsCount; index++) {
+        const jobCard = this.getCard(index);
+
+        await jobCard.assertMatchesCategory(category);
+      }
+    });
+  }
 }

@@ -7,6 +7,7 @@ export default [
       'node_modules/**',
       'allure-results/**',
       'allure-report/**',
+      'docker-allure-report/**',
       'playwright-report/**',
       'test-results/**',
     ],

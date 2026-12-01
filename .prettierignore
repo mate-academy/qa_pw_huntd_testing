@@ -1,7 +1,7 @@
-
 node_modules
 package-lock.json
 allure-results
 allure-report
+docker-allure-report
 playwright-report
 test-results

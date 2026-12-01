@@ -6,6 +6,7 @@ node_modules
 !.env.example
 allure-results
 allure-report
+docker-allure-report
 playwright-report
 test-results
 playwright/.auth

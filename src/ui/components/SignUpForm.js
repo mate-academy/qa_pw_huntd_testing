@@ -10,13 +10,11 @@ export class SignUpForm extends BaseComponent {
       exact: true,
     });
 
-    this.passwordInput = page.getByRole('textbox', {
-      name: 'Password',
+    this.passwordInput = page.getByLabel('Password', {
       exact: true,
     });
 
-    this.repeatPasswordInput = page.getByRole('textbox', {
-      name: 'Repeat password',
+    this.repeatPasswordInput = page.getByLabel('Repeat password', {
       exact: true,
     });
 

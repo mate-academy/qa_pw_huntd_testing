@@ -16,9 +16,13 @@ export class JobCard extends BaseComponent {
       .filter({ visible: true })
       .first();
 
-    this.description = this.card
-      .locator('article[class*="VacancyCard_detailedInfo"]')
-      .getByText('Job description', { exact: true });
+    this.detailsContent = this.card.locator(
+      'article[class*="VacancyCard_detailedInfo"]',
+    );
+
+    this.description = this.detailsContent.getByText('Job description', {
+      exact: true,
+    });
   }
 
   async openDetails() {
@@ -50,6 +54,36 @@ export class JobCard extends BaseComponent {
     await test.step('Click 1-Click Apply', async () => {
       await expect(this.applyButton).toBeVisible();
       await this.applyButton.click();
+    });
+  }
+
+  async assertMatchesCategory(category) {
+    await test.step(`Verify job matches ${category} category`, async () => {
+      const categoryPatterns = {
+        Backend: /\bback[\s-]?end\b/i,
+        Frontend: /\bfront[\s-]?end\b/i,
+        React: /\breact(?:\.?js)?\b/i,
+      };
+
+      const pattern = categoryPatterns[category];
+
+      if (!pattern) {
+        throw new Error(`Unsupported category: ${category}`);
+      }
+
+      await expect(this.card).toBeVisible();
+
+      await this.openDetails();
+      await this.assertDetailsOpened();
+
+      const jobText = await this.card.innerText();
+
+      expect(jobText, `Job should match the ${category} category`).toMatch(
+        pattern,
+      );
+
+      await this.closeDetails();
+      await this.assertDetailsClosed();
     });
   }
 }

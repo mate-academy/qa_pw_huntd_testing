@@ -10,8 +10,7 @@ export class AuthForm extends BaseComponent {
       exact: true,
     });
 
-    this.passwordInput = page.getByRole('textbox', {
-      name: 'Password',
+    this.passwordInput = page.getByLabel('Password', {
       exact: true,
     });
 

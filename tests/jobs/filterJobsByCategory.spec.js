@@ -13,5 +13,6 @@ for (const category of categories) {
 
     await jobsPage.categories.selectCategory(category);
     await jobsPage.categories.assertCategorySelected(category);
+    await jobsPage.jobsList.assertJobsMatchCategory(category);
   });
 }
