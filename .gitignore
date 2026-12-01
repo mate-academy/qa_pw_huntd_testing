@@ -1,0 +1,11 @@
+node_modules/
+allure-results/
+allure-report/
+docker-allure-report/
+playwright-report/
+test-results/
+playwright/.auth/
+.env
+.env.*
+!.env.example
+.DS_Store
