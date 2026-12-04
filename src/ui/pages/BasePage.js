@@ -3,7 +3,7 @@ import { testStep, expect } from '../../common/helpers/pw';
 export class BasePage {
   _url;
 
-  constructor(page, userId = 0) {
+  constructor(page, userId) {
     this.page = page;
     this.userId = userId;
   }

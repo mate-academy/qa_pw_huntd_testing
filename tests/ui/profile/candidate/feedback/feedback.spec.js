@@ -30,7 +30,7 @@ test('Sending feedback without a profile opens the candidate preview', mark(LABE
 });
 
 test.describe('with draft', () => {
-  test.use({ users: ['draft'] });
+  test.use({ users: ['candidateDraft'] });
 
   test('Opening feedback keeps the draft', mark(LABEL.smoke), async ({ session }) => {
     const feedback = session.at(FeedbackPage);

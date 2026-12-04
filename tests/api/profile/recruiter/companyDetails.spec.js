@@ -1,7 +1,8 @@
 import { LABEL, mark, test } from '../../../_fixtures/index';
+import { RECRUITER_COMPANY, RECRUITER_ROLE } from '../../../../src/common/testData/recruiterCompany';
 
-const ROLE = 'Head of Talent';
-const COMPANY = 'Northwind';
+const ROLE = RECRUITER_ROLE;
+const COMPANY = RECRUITER_COMPANY;
 
 const valid = {
   position: ROLE,
@@ -13,14 +14,14 @@ test('Guest cannot update company details', mark(LABEL.criticalNegative), async 
 }) => {
   const { body } = await recruiterProfileApi.update(valid);
 
-  recruiterProfileApi.expectForbidden(body);
+  recruiterProfileApi.assertForbidden(body);
 });
 
 test.describe('Recruiter company details API', () => {
   test.beforeEach(async ({ signUpApi, newUser }) => {
     const signedUp = await signUpApi.signUp(newUser);
 
-    signUpApi.expectSignedUp(signedUp, newUser);
+    signUpApi.assertSignedUp(signedUp, newUser);
   });
 
   test('Rejects an empty update', mark(LABEL.criticalNegative), async ({
@@ -28,7 +29,7 @@ test.describe('Recruiter company details API', () => {
   }) => {
     const { body } = await recruiterProfileApi.update({});
 
-    recruiterProfileApi.expectRejected(body, {
+    recruiterProfileApi.assertRejected(body, {
       position: 'REQUIRED',
       companyName: 'REQUIRED',
     });
@@ -39,7 +40,7 @@ test.describe('Recruiter company details API', () => {
   }) => {
     const { body } = await recruiterProfileApi.update({ companyName: COMPANY });
 
-    recruiterProfileApi.expectRejected(body, { position: 'REQUIRED' });
+    recruiterProfileApi.assertRejected(body, { position: 'REQUIRED' });
   });
 
   test('Rejects an update without a company', mark(LABEL.normalNegative), async ({
@@ -47,7 +48,7 @@ test.describe('Recruiter company details API', () => {
   }) => {
     const { body } = await recruiterProfileApi.update({ position: ROLE });
 
-    recruiterProfileApi.expectRejected(body, { companyName: 'REQUIRED' });
+    recruiterProfileApi.assertRejected(body, { companyName: 'REQUIRED' });
   });
 
   test('Rejects a blank role and company', mark(LABEL.normalNegative), async ({
@@ -58,7 +59,7 @@ test.describe('Recruiter company details API', () => {
       companyName: '   ',
     });
 
-    recruiterProfileApi.expectRejected(body, {
+    recruiterProfileApi.assertRejected(body, {
       position: 'REQUIRED',
       companyName: 'REQUIRED',
     });
@@ -72,7 +73,7 @@ test.describe('Recruiter company details API', () => {
       companyName: COMPANY,
     });
 
-    recruiterProfileApi.expectRejected(body, { position: 'REQUIRED' });
+    recruiterProfileApi.assertRejected(body, { position: 'REQUIRED' });
   });
 
   test('Rejects a blank company', mark(LABEL.normalNegative), async ({
@@ -83,7 +84,7 @@ test.describe('Recruiter company details API', () => {
       companyName: '   ',
     });
 
-    recruiterProfileApi.expectRejected(body, { companyName: 'REQUIRED' });
+    recruiterProfileApi.assertRejected(body, { companyName: 'REQUIRED' });
   });
 
   test('Rejects empty role and company', mark(LABEL.normalNegative), async ({
@@ -94,7 +95,7 @@ test.describe('Recruiter company details API', () => {
       companyName: '',
     });
 
-    recruiterProfileApi.expectRejected(body, {
+    recruiterProfileApi.assertRejected(body, {
       position: 'REQUIRED',
       companyName: 'REQUIRED',
     });
@@ -108,7 +109,7 @@ test.describe('Recruiter company details API', () => {
       companyName: null,
     });
 
-    recruiterProfileApi.expectRejected(body, {
+    recruiterProfileApi.assertRejected(body, {
       position: 'REQUIRED',
       companyName: 'REQUIRED',
     });
@@ -122,7 +123,7 @@ test.describe('Recruiter company details API', () => {
       companyName: 34,
     });
 
-    recruiterProfileApi.expectNotString(body);
+    recruiterProfileApi.assertNotString(body);
   });
 
   test('Saves role and company', mark(LABEL.normalPositive), async ({
@@ -130,7 +131,7 @@ test.describe('Recruiter company details API', () => {
   }) => {
     const response = await recruiterProfileApi.update(valid);
 
-    recruiterProfileApi.expectSaved(response, {
+    recruiterProfileApi.assertSaved(response, {
       position: ROLE,
       companyName: COMPANY,
     });

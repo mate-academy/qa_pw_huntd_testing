@@ -6,7 +6,7 @@ export class AudienceSwitcher extends BaseComponent {
   #forCompaniesButton;
   #forEngineersButton;
 
-  constructor(page, userId = 0) {
+  constructor(page, userId) {
     super(page, userId);
 
     // Header keeps a second, hidden copy of these buttons for the mobile menu.

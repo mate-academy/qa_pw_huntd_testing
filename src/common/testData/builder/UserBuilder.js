@@ -50,7 +50,8 @@ export class UserBuilder {
   }
 
   #validEmail() {
-    return faker.internet.email().toLowerCase();
+    const stamp = faker.string.alphanumeric(8).toLowerCase();
+    return `user.${stamp}@gmail.com`;
   }
 
   #createPassword({ length, upper, lower, digit, symbol }) {

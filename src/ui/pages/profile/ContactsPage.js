@@ -5,18 +5,25 @@ import { ContactsForm } from '../../components/profile/ContactsForm';
 import { PAGES } from '../../constants/pageRoutes';
 import { expect } from '@playwright/test';
 
-const CONTACTS_URL = /\/profile\/contacts\?preview=candidate$/;
+const OPENED = {
+  candidate: /\/profile\/contacts\?preview=candidate$/,
+  recruiter: /\/profile\/contacts\?preview=recruiter$/,
+};
 
 export class ContactsPage extends BasePage {
   #title;
   #intro;
+  #opened;
 
-  constructor(page, userId = 0) {
+  constructor(page, userId, preview = 'candidate') {
     super(page, userId);
 
-    this._url = PAGES.candidateContacts;
-    this.header = new MinimalHeader(page, userId, HEADER_ROLE.candidate);
+    const recruiter = preview === 'recruiter';
+
+    this._url = recruiter ? PAGES.recruiterContacts : PAGES.candidateContacts;
+    this.header = new MinimalHeader(page, userId, recruiter ? HEADER_ROLE.recruiter : HEADER_ROLE.candidate);
     this.form = new ContactsForm(page, userId);
+    this.#opened = OPENED[preview];
 
     this.#title = page.getByRole('heading', { name: 'Contact Information', level: 1 });
     this.#intro = page.getByText('This information can be viewed by a particular hiring manager only when you decide to share it');
@@ -24,7 +31,7 @@ export class ContactsPage extends BasePage {
 
   async assertOpened() {
     await this.step('Assert Contacts page is opened', async () => {
-      await expect(this.page).toHaveURL(CONTACTS_URL);
+      await expect(this.page).toHaveURL(this.#opened);
     });
   }
 

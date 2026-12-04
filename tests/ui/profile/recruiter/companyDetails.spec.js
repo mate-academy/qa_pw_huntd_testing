@@ -1,9 +1,10 @@
 import { LABEL, mark, test } from '../../../_fixtures/index';
 import { saveCompanyDetails } from '../../../../src/ui/actions/companyDetails';
 import { RecruiterProfilePage } from '../../../../src/ui/pages/profile/RecruiterProfilePage';
+import { RECRUITER_COMPANY, RECRUITER_ROLE } from '../../../../src/common/testData/recruiterCompany';
 
-const ROLE = 'Head of Talent';
-const COMPANY = 'Northwind';
+const ROLE = RECRUITER_ROLE;
+const COMPANY = RECRUITER_COMPANY;
 
 test('User sees an empty company details form', mark(LABEL.smoke), async ({
   session,

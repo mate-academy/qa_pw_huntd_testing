@@ -3,6 +3,7 @@ import { expect } from '@playwright/test';
 import { ERROR } from '../../../common/testData/candidateContacts';
 
 export class ContactsForm extends BaseComponent {
+  #walletInput;
   #firstNameInput;
   #lastNameInput;
   #linkedinInput;
@@ -12,9 +13,10 @@ export class ContactsForm extends BaseComponent {
   #lastNameRequired;
   #linkedinInvalid;
 
-  constructor(page, userId = 0) {
+  constructor(page, userId) {
     super(page, userId);
 
+    this.#walletInput = page.locator('#ethWalletAddress');
     this.#firstNameInput = page.locator('#firstName');
     this.#lastNameInput = page.locator('#lastName');
     this.#linkedinInput = page.locator('#linkedinUrl');
@@ -116,6 +118,11 @@ export class ContactsForm extends BaseComponent {
   async assertWithoutDraft() {
     await this.step('Assert contacts form before draft', async () => {
       await expect(this.page.getByText('Upload your photo', { exact: true })).toBeVisible();
+      await expect(this.#walletInput).toBeVisible();
+      await expect(this.#walletInput).toHaveAttribute(
+        'placeholder',
+        'Example: 0xa49885B1c601BB20074d812de59C4Dc5e16848d0',
+      );
       await expect(this.#firstNameInput).toBeVisible();
       await expect(this.#firstNameInput).toHaveValue('');
       await expect(this.#lastNameInput).toHaveValue('');

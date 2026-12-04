@@ -1,4 +1,5 @@
 import { BaseComponent } from '../BaseComponent';
+import { SelectField } from './SelectField';
 import { expect } from '@playwright/test';
 
 const POSITION_REQUIRED = 'Position is required';
@@ -9,11 +10,8 @@ const SKILLS_MAX = 'Max amount of technologies is 15';
 
 export class CandidateProfileForm extends BaseComponent {
   #positionInput;
-  #rolesRoot;
-  #rolesInput;
-  #skillsRoot;
-  #skillsInput;
-  #menu;
+  #roles;
+  #skills;
   #saveButton;
   #positionRequired;
   #positionBlank;
@@ -21,16 +19,13 @@ export class CandidateProfileForm extends BaseComponent {
   #skillsMinError;
   #skillsMaxError;
 
-  constructor(page, userId = 0) {
+  constructor(page, userId) {
     super(page, userId);
 
     this.#positionInput = page.locator('#position');
-    this.#rolesRoot = page.locator('[for="specializations"]').locator('..');
-    this.#rolesInput = page.locator('#specializations');
-    this.#skillsRoot = page.locator('[for="technologies"]').locator('..');
-    this.#skillsInput = page.locator('#technologies');
-    this.#menu = page.locator('.select__menu');
-    this.#saveButton = page.getByRole('button', { name: /save and continue/i });
+    this.#roles = new SelectField(page, userId, 'specializations');
+    this.#skills = new SelectField(page, userId, 'technologies');
+    this.#saveButton = page.getByRole('button', { name: /save and continue|save changes/i });
     this.#positionRequired = this.#fieldError('position', POSITION_REQUIRED);
     this.#positionBlank = this.#fieldError('position', POSITION_BLANK);
     this.#roleRequired = this.#fieldError('specializations', ROLE_REQUIRED);
@@ -48,55 +43,6 @@ export class CandidateProfileForm extends BaseComponent {
       .filter({ hasText: new RegExp(`^${escaped}$`) });
   }
 
-  #tags(root) {
-    return root.locator('.select__multi-value__label');
-  }
-
-  #tag(root, name) {
-    const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-    return root.locator('.select__multi-value').filter({
-      hasText: new RegExp(`^${escaped}$`),
-    });
-  }
-
-  async #openRoles() {
-    if (await this.#menu.isVisible()) {
-      return;
-    }
-
-    // Подсказка скиллов лежит поверх поля ролей с opacity 0 и перехватывает клик.
-    // Плюс справа от поля остаётся доступным.
-    const plus = this.#rolesRoot.locator('.icon-plus');
-    await plus.evaluate((el) => el.scrollIntoView({ block: 'center' }));
-    const box = await plus.boundingBox();
-    await this.page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-    await expect(this.#menu).toBeVisible();
-  }
-
-  async #chooseOption(name) {
-    const option = this.#menu.locator('.select__option').getByText(name, { exact: true });
-    await option.click({ timeout: 5000 });
-  }
-
-  async #skillResults(query) {
-    const response = this.page.waitForResponse((res) => {
-      if (!res.url().includes('/graphql')) {
-        return false;
-      }
-
-      try {
-        const body = JSON.parse(res.request().postData() || '');
-        return body.operationName === 'technologies' && body.variables?.query === query;
-      } catch {
-        return false;
-      }
-    });
-
-    await this.#skillsInput.fill(query);
-    await response;
-  }
-
   async fillPosition(position) {
     await this.step(`Fill desired position with ${position}`, async () => {
       await this.#positionInput.fill(position);
@@ -105,57 +51,50 @@ export class CandidateProfileForm extends BaseComponent {
 
   async openRoles() {
     await this.step('Open desired roles', async () => {
-      await this.#openRoles();
+      await this.#roles.openByPlus();
     });
   }
 
   async searchRoles(query) {
     await this.step(`Search desired roles for ${query}`, async () => {
-      await this.#openRoles();
-      await this.#rolesInput.fill(query);
+      await this.#roles.openByPlus();
+      await this.#roles.fill(query);
     });
   }
 
   async selectRole(name) {
     await this.step(`Select role ${name}`, async () => {
-      await this.#openRoles();
-      await this.#rolesInput.fill(name);
-      await this.#chooseOption(name);
-      await expect(this.#tag(this.#rolesRoot, name)).toBeVisible();
-      await this.page.keyboard.press('Escape');
+      await this.#roles.selectByPlus(name);
     });
   }
 
   async searchSkills(query) {
     await this.step(`Search core technical skills for ${query}`, async () => {
-      await this.#skillsInput.evaluate((el) => el.scrollIntoView({ block: 'center' }));
-      await this.#skillResults(query);
+      await this.#skills.input.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+      await this.#skills.searchTechnologies(query);
     });
   }
 
   async selectSkill(name) {
     await this.step(`Select skill ${name}`, async () => {
-      await this.#skillsInput.evaluate((el) => el.scrollIntoView({ block: 'center' }));
-      await this.#skillResults(name);
-      await this.#chooseOption(name);
-      await expect(this.#tag(this.#skillsRoot, name)).toBeVisible();
+      await this.#skills.selectTechnology(name);
     });
   }
 
   async selectSkillAlignedWithRoles(query) {
     await this.step('Select the skill option aligned with desired roles', async () => {
-      await this.#skillsInput.evaluate((el) => el.scrollIntoView({ block: 'center' }));
-      await this.#skillResults(query);
+      await this.#skills.input.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+      await this.#skills.searchTechnologies(query);
       const option = await this.#skillOptionCoveredByRoles();
       const name = (await option.innerText()).trim();
       await option.click({ timeout: 5000 });
-      await expect(this.#tag(this.#skillsRoot, name)).toBeVisible();
+      await expect(this.#skills.tag(name)).toBeVisible();
     });
   }
 
   async #skillOptionCoveredByRoles() {
-    const roles = await this.#rolesRoot.boundingBox();
-    const options = this.#menu.locator('.select__option');
+    const roles = await this.#roles.root.boundingBox();
+    const options = this.#skills.options();
     const count = await options.count();
 
     for (let index = 0; index < count; index += 1) {
@@ -186,32 +125,25 @@ export class CandidateProfileForm extends BaseComponent {
 
   async removeRole(name) {
     await this.step(`Remove role ${name}`, async () => {
-      await this.#clickTagRemove(this.#rolesRoot, name);
+      await this.#roles.remove(name);
     });
   }
 
   async removeSkill(name) {
     await this.step(`Remove skill ${name}`, async () => {
-      await this.#clickTagRemove(this.#skillsRoot, name);
+      await this.#skills.remove(name);
     });
-  }
-
-  async #clickTagRemove(root, name) {
-    const remove = this.#tag(root, name).locator('.select__multi-value__remove');
-    await remove.scrollIntoViewIfNeeded();
-    const box = await remove.boundingBox();
-    await this.page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   }
 
   async clearRoles() {
     await this.step('Clear all desired roles', async () => {
-      await this.#rolesRoot.locator('.select__clear-indicator').click();
+      await this.#roles.clear();
     });
   }
 
   async clearSkills() {
     await this.step('Clear all core technical skills', async () => {
-      await this.#skillsRoot.locator('.select__clear-indicator').click();
+      await this.#skills.clear();
     });
   }
 
@@ -222,9 +154,9 @@ export class CandidateProfileForm extends BaseComponent {
   async clickBesideSelectedRole() {
     await this.step('Click next to the selected role', async () => {
       await this.page.keyboard.press('Escape');
-      const control = this.#rolesRoot.locator('.select__control');
+      const control = this.#roles.root.locator('.select__control');
       await control.evaluate((el) => el.scrollIntoView({ block: 'center' }));
-      const box = await this.#rolesInput.boundingBox();
+      const box = await this.#roles.input.boundingBox();
       await this.page.mouse.click(box.x + box.width + 12, box.y + box.height / 2);
     });
   }
@@ -259,50 +191,50 @@ export class CandidateProfileForm extends BaseComponent {
 
   async assertRoles(names) {
     await this.step(`Assert desired roles are ${names.join(', ') || 'empty'}`, async () => {
-      await expect(this.#tags(this.#rolesRoot)).toHaveText(names);
+      await this.#roles.assertTags(names);
     });
   }
 
   async assertSkills(names) {
     await this.step(`Assert core technical skills are ${names.join(', ') || 'empty'}`, async () => {
-      await expect(this.#tags(this.#skillsRoot)).toHaveText(names);
+      await this.#skills.assertTags(names);
     });
   }
 
   async assertRoleOptions(names) {
     await this.step(`Assert role options are ${names.join(', ')}`, async () => {
-      await expect(this.#menu.locator('.select__option')).toHaveText(names);
+      await this.#roles.assertOptions(names);
     });
   }
 
   async assertNoRoleOptions() {
     await this.step('Assert desired roles have no matches', async () => {
-      await expect(this.#menu).toHaveText('No options');
+      await this.#roles.assertNoOptions();
     });
   }
 
   async assertSkillOffered(name) {
     await this.step(`Assert skill ${name} is offered`, async () => {
-      await expect(this.#menu.locator('.select__option').getByText(name, { exact: true })).toBeVisible();
+      await this.#skills.assertOption(name);
     });
   }
 
   async assertSkillNotOffered(name) {
     await this.step(`Assert skill ${name} is not offered`, async () => {
-      await expect(this.#menu.locator('.select__option').getByText(name, { exact: true })).toHaveCount(0);
+      await this.#skills.assertOptionHidden(name);
     });
   }
 
   async assertNoSkillOptions() {
     await this.step('Assert core technical skills have no matches', async () => {
-      await expect(this.#menu.locator('.select__option')).toHaveCount(0);
+      await this.#skills.assertNoOptionRows();
     });
   }
 
   async assertFocusedQuery({ roles, skills }) {
     await this.step('Assert where the typed text landed', async () => {
-      await expect.soft(this.#rolesInput).toHaveValue(roles);
-      await expect.soft(this.#skillsInput).toHaveValue(skills);
+      await expect.soft(this.#roles.input).toHaveValue(roles);
+      await expect.soft(this.#skills.input).toHaveValue(skills);
     });
   }
 
@@ -361,8 +293,8 @@ export class CandidateProfileForm extends BaseComponent {
       await expect(this.#positionInput).toBeVisible();
       await expect(this.#positionInput).toHaveValue('');
       await expect(this.#positionInput).toHaveAttribute('placeholder', 'Example: Senior Java Engineer');
-      await expect(this.#rolesRoot.getByText('Select roles', { exact: true })).toBeVisible();
-      await expect(this.#skillsRoot.getByText('Type and select strongest tech skills', { exact: true })).toBeVisible();
+      await expect(this.#roles.root.getByText('Select roles', { exact: true })).toBeVisible();
+      await expect(this.#skills.root.getByText('Type and select strongest tech skills', { exact: true })).toBeVisible();
       await expect(this.#saveButton).toBeVisible();
     });
   }

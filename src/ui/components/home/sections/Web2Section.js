@@ -6,7 +6,7 @@ export class Web2Section extends BaseComponent {
   #title;
   #discoverLink;
 
-  constructor(page, userId = 0) {
+  constructor(page, userId) {
     super(page, userId);
 
     this.#title = page.getByRole('heading', {

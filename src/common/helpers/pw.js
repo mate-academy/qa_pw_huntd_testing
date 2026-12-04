@@ -1,11 +1,7 @@
 import { test } from '@playwright/test';
 
-export async function testStep(title, stepToRun, userId = 0) {
-  let stepTitle = title;
-
-  if (userId > 0) {
-    stepTitle = `User ${userId}: ${title}`;
-  }
+export async function testStep(title, stepToRun, userId) {
+  const stepTitle = userId ? `User ${userId}: ${title}` : title;
 
   return await test.step(stepTitle, stepToRun);
 }

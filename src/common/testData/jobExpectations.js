@@ -56,6 +56,14 @@ export function formatSalary(amount) {
   return String(amount).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 }
 
+// Превью показывает месячную сумму и годовую коротко: 200 → $2.4k ($200 / month).
+export function formatPreviewSalary(monthly) {
+  const thousands = (monthly * 12) / 1000;
+  const compact = String(thousands).replace(/\.0$/, '');
+
+  return `$${compact}k ($${monthly} / month)`;
+}
+
 export const EXPERIENCE_ID = {
   threeToFive: 3,
   unknown: 99,

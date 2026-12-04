@@ -15,7 +15,13 @@ import { ExperiencePage } from '../../../src/ui/pages/profile/ExperiencePage';
 import { BioPage } from '../../../src/ui/pages/profile/BioPage';
 import { ContactsPage } from '../../../src/ui/pages/profile/ContactsPage';
 import { FeedbackPage } from '../../../src/ui/pages/profile/FeedbackPage';
+import { CandidatePreviewPage } from '../../../src/ui/pages/profile/CandidatePreviewPage';
 import { RecruiterProfilePage } from '../../../src/ui/pages/profile/RecruiterProfilePage';
+import { RecruiterContactsPage } from '../../../src/ui/pages/profile/RecruiterContactsPage';
+import { PerfectCandidatePage } from '../../../src/ui/pages/profile/PerfectCandidatePage';
+import { RecruiterPreviewPage } from '../../../src/ui/pages/profile/RecruiterPreviewPage';
+import { DevelopersPage } from '../../../src/ui/pages/developers/DevelopersPage';
+import { CandidatesPage } from '../../../src/ui/pages/candidates/CandidatesPage';
 
 export const test = base.extend<{
   signUpPage: SignUpPage,
@@ -28,7 +34,13 @@ export const test = base.extend<{
   bioPage: BioPage,
   contactsPage: ContactsPage,
   feedbackPage: FeedbackPage,
+  candidatePreviewPage: CandidatePreviewPage,
   recruiterProfilePage: RecruiterProfilePage,
+  recruiterContactsPage: RecruiterContactsPage,
+  perfectCandidatePage: PerfectCandidatePage,
+  recruiterPreviewPage: RecruiterPreviewPage,
+  developersPage: DevelopersPage,
+  candidatesPage: CandidatesPage,
 }>({
   /** Страница регистрации /sign-up. */
   signUpPage: async ({ page }, use) => {
@@ -70,8 +82,32 @@ export const test = base.extend<{
   feedbackPage: async ({ page }, use) => {
     await use(new FeedbackPage(page));
   },
+  /** Превью кандидата /profile-preview/candidate. Без cookie открывается sign-in. */
+  candidatePreviewPage: async ({ page }, use) => {
+    await use(new CandidatePreviewPage(page));
+  },
   /** Профиль рекрутера /profile/recruiter. Без cookie открывается sign-in. */
   recruiterProfilePage: async ({ page }, use) => {
     await use(new RecruiterProfilePage(page));
+  },
+  /** Контакты рекрутера /profile/contacts?preview=recruiter. Без cookie открывается sign-in. */
+  recruiterContactsPage: async ({ page }, use) => {
+    await use(new RecruiterContactsPage(page));
+  },
+  /** Фильтры рекрутера /profile/perfect-candidate. Без cookie открывается sign-in. */
+  perfectCandidatePage: async ({ page }, use) => {
+    await use(new PerfectCandidatePage(page));
+  },
+  /** Превью рекрутера /profile-preview/recruiter. Без cookie открывается sign-in. */
+  recruiterPreviewPage: async ({ page }, use) => {
+    await use(new RecruiterPreviewPage(page));
+  },
+  /** Список кандидатов направления /developers/:slug. Открывается гостю. */
+  developersPage: async ({ page }, use) => {
+    await use(new DevelopersPage(page));
+  },
+  /** Список /candidates. Гостю фильтр закрыт. */
+  candidatesPage: async ({ page }, use) => {
+    await use(new CandidatesPage(page));
   },
 });

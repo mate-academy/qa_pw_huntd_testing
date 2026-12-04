@@ -10,7 +10,7 @@ const STEPS = [
 export class HowItWorksSection extends BaseComponent {
   #title;
 
-  constructor(page, userId = 0) {
+  constructor(page, userId) {
     super(page, userId);
 
     this.#title = page.getByRole('heading', { name: 'How it works' });

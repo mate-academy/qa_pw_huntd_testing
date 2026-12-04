@@ -1,14 +1,6 @@
 import { expect } from '../common/helpers/pw';
 import { BaseApi } from './BaseApi';
-
-const SIGN_IN = `
-  mutation signIn($email: String!, $password: String!) {
-    signIn(email: $email, password: $password) {
-      id
-      email
-    }
-  }
-`;
+import { SIGN_IN } from './constants/queries/signInQuery';
 
 export class SignInApi extends BaseApi {
   async signIn({ email, password }) {
@@ -17,16 +9,16 @@ export class SignInApi extends BaseApi {
     });
   }
 
-  expectSignedIn({ status, body }, { email, id }) {
-    this.expectSucceeded(status, body);
+  assertSignedIn({ status, body }, { email, id }) {
+    this.assertSucceeded(status, body);
     expect(this.payloadOf(body, 'signIn')).toEqual({ id, email });
   }
 
-  expectRejected(body, validation) {
-    super.expectRejected(body, 'signIn', validation);
+  assertRejected(body, validation) {
+    super.assertRejected(body, 'signIn', validation);
   }
 
-  expectInvalidCredentials(body) {
+  assertInvalidCredentials(body) {
     expect(this.payloadOf(body, 'signIn')).toBeNull();
     expect(body.errors?.[0]?.message).toBe('login_invalid_credentials');
   }

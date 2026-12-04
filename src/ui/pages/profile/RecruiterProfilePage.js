@@ -12,7 +12,7 @@ export class RecruiterProfilePage extends BasePage {
   #draftStatus;
   #companyDetailsLink;
 
-  constructor(page, userId = 0) {
+  constructor(page, userId) {
     super(page, userId);
 
     this._url = PAGES.recruiterProfile;

@@ -6,14 +6,14 @@ test('Guest has no candidate profile', mark(LABEL.criticalNegative), async ({
 }) => {
   const result = await candidateProfileApi.latest();
 
-  candidateProfileApi.expectMissing(result);
+  candidateProfileApi.assertMissing(result);
 });
 
 test.describe('Candidate profile status', () => {
   test.beforeEach(async ({ signUpApi, newUser }) => {
     const signedUp = await signUpApi.signUp(newUser);
 
-    signUpApi.expectSignedUp(signedUp, newUser);
+    signUpApi.assertSignedUp(signedUp, newUser);
   });
 
   test('A new user has no candidate profile', mark(LABEL.normalPositive), async ({
@@ -21,7 +21,7 @@ test.describe('Candidate profile status', () => {
   }) => {
     const result = await candidateProfileApi.latest();
 
-    candidateProfileApi.expectMissing(result);
+    candidateProfileApi.assertMissing(result);
   });
 
   test('Saving the role marks the profile as draft', mark(LABEL.smoke), async ({
@@ -29,10 +29,10 @@ test.describe('Candidate profile status', () => {
   }) => {
     const saved = await candidateProfileApi.updateInformation(VALID_PROFILE);
 
-    candidateProfileApi.expectInformationSaved(saved, { position: VALID_PROFILE.position });
+    candidateProfileApi.assertInformationSaved(saved, { position: VALID_PROFILE.position });
 
     const result = await candidateProfileApi.latest();
 
-    candidateProfileApi.expectDraft(result, { position: VALID_PROFILE.position });
+    candidateProfileApi.assertDraft(result, { position: VALID_PROFILE.position });
   });
 });

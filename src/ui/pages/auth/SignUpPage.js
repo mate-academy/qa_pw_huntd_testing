@@ -9,7 +9,7 @@ export class SignUpPage extends BasePage {
   #title;
   #subtitle;
 
-  constructor(page, userId = 0) {
+  constructor(page, userId) {
     super(page, userId);
 
     this._url = PAGES.signUp;

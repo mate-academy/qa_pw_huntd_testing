@@ -8,7 +8,7 @@ export class ExternalHeader extends BaseHeader {
   #candidatesLink;
   #jobsLink;
 
-  constructor(page, userId = 0) {
+  constructor(page, userId) {
     super(page, userId);
 
     this.#signInLink = this.root.getByRole('link', { name: /^sign in$/i });

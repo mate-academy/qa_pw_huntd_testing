@@ -1,12 +1,12 @@
-import { request as apiRequest } from '@playwright/test';
 import { expect, testStep } from '../common/helpers/pw';
 import { GraphqlClient } from './GraphqlClient';
 import { SUCCESS_CODE } from './constants/responceCodes';
+import { withStorage as openStorage } from './withStorage';
 
 const SESSION_COOKIE = 'x-token';
 
 export class BaseApi {
-  constructor(request, userId = 0) {
+  constructor(request, userId) {
     this.request = request;
     this.userId = userId;
     this.client = new GraphqlClient(request);
@@ -17,13 +17,7 @@ export class BaseApi {
    * Фикстура request этих cookie не видит.
    */
   static async withStorage(storageState, run) {
-    const context = await apiRequest.newContext({ storageState });
-
-    try {
-      return await run(new this(context));
-    } finally {
-      await context.dispose();
-    }
+    return openStorage(storageState, (context) => run(new this(context)));
   }
 
   async step(title, stepToRun) {
@@ -48,12 +42,12 @@ export class BaseApi {
     }
   }
 
-  expectSucceeded(status, body) {
+  assertSucceeded(status, body) {
     expect(status).toBe(SUCCESS_CODE);
     expect(body.errors).toBeUndefined();
   }
 
-  async expectSessionToken() {
+  async assertSessionToken() {
     const { cookies } = await this.request.storageState();
     const token = cookies.find((cookie) => cookie.name === SESSION_COOKIE)?.value;
 
@@ -61,7 +55,7 @@ export class BaseApi {
     expect(token).not.toHaveLength(0);
   }
 
-  expectRejected(body, operation, validation) {
+  assertRejected(body, operation, validation) {
     expect(this.payloadOf(body, operation)).toBeNull();
     expect(this.validationOf(body)).toEqual(validation);
   }

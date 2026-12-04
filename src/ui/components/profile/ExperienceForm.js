@@ -15,7 +15,7 @@ export class ExperienceForm extends BaseComponent {
   #continueButton;
   #menu;
 
-  constructor(page, userId = 0) {
+  constructor(page, userId) {
     super(page, userId);
 
     this.#uploadButton = page.getByRole('button', { name: 'Upload from linkedin', exact: true });

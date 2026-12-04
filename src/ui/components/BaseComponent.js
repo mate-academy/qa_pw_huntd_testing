@@ -1,7 +1,7 @@
 import { testStep } from '../../common/helpers/pw';
 
 export class BaseComponent {
-  constructor(page, userId = 0) {
+  constructor(page, userId) {
     this.page = page;
     this.userId = userId;
   }

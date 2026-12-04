@@ -8,7 +8,7 @@ export class ChooseProfilePage extends BasePage {
   #candidateCard;
   #recruiterCard;
 
-  constructor(page, userId = 0) {
+  constructor(page, userId) {
     super(page, userId);
 
     this._url = PAGES.chooseProfile;

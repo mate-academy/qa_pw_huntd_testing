@@ -22,20 +22,20 @@ function expectations() {
 test('Guest has no candidate profile', mark(LABEL.normalPositive), async ({
   candidateProfileApi,
 }) => {
-  candidateProfileApi.expectMissing(await candidateProfileApi.latest());
+  candidateProfileApi.assertMissing(await candidateProfileApi.latest());
 });
 
 test.describe('Candidate draft status API', () => {
   test.beforeEach(async ({ signUpApi, newUser }) => {
     const signedUp = await signUpApi.signUp(newUser);
 
-    signUpApi.expectSignedUp(signedUp, newUser);
+    signUpApi.assertSignedUp(signedUp, newUser);
   });
 
   test('A new account has no candidate profile', mark(LABEL.normalPositive), async ({
     candidateProfileApi,
   }) => {
-    candidateProfileApi.expectMissing(await candidateProfileApi.latest());
+    candidateProfileApi.assertMissing(await candidateProfileApi.latest());
   });
 
   test('Saving the role sets draft', mark(LABEL.smoke), async ({
@@ -43,8 +43,8 @@ test.describe('Candidate draft status API', () => {
   }) => {
     const response = await candidateProfileApi.updateInformation(profile());
 
-    candidateProfileApi.expectInformationSaved(response, { position: POSITION });
-    candidateProfileApi.expectDraft(await candidateProfileApi.latest(), { position: POSITION });
+    candidateProfileApi.assertInformationSaved(response, { position: POSITION });
+    candidateProfileApi.assertDraft(await candidateProfileApi.latest(), { position: POSITION });
   });
 
   test('Saving job expectations sets draft', mark(LABEL.smoke), async ({
@@ -53,8 +53,8 @@ test.describe('Candidate draft status API', () => {
     const saved = expectations();
     const response = await candidateProfileApi.update(saved);
 
-    candidateProfileApi.expectSaved(response, { salary: saved.salary });
-    candidateProfileApi.expectDraft(await candidateProfileApi.latest(), {
+    candidateProfileApi.assertSaved(response, { salary: saved.salary });
+    candidateProfileApi.assertDraft(await candidateProfileApi.latest(), {
       salary: saved.salary,
       position: null,
     });
@@ -65,8 +65,8 @@ test.describe('Candidate draft status API', () => {
   }) => {
     const response = await candidateProfileApi.updateBio({ achievements: ACHIEVEMENTS });
 
-    candidateProfileApi.expectBioSaved(response, { achievements: ACHIEVEMENTS });
-    candidateProfileApi.expectDraft(await candidateProfileApi.latest(), {
+    candidateProfileApi.assertBioSaved(response, { achievements: ACHIEVEMENTS });
+    candidateProfileApi.assertDraft(await candidateProfileApi.latest(), {
       achievements: ACHIEVEMENTS,
       position: null,
     });

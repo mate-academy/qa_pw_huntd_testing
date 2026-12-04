@@ -2,6 +2,8 @@ export const FIRST_NAME = 'Ada';
 
 export const LAST_NAME = 'Lovelace';
 
+export const LINKEDIN = 'https://www.linkedin.com/in/ada';
+
 export const INVALID_LINKEDIN = 'not-a-url';
 
 export const ERROR = {

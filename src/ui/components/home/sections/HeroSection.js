@@ -10,7 +10,7 @@ export class HeroSection extends BaseComponent {
   #emailInput;
   #getOffersButton;
 
-  constructor(page, userId = 0) {
+  constructor(page, userId) {
     super(page, userId);
 
     this.#title = page.getByRole('heading', {

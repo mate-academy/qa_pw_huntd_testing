@@ -9,7 +9,7 @@ export class FeedbackForm extends BaseComponent {
   #sendButton;
   #sent;
 
-  constructor(page, userId = 0) {
+  constructor(page, userId) {
     super(page, userId);
 
     this.#slider = page.getByRole('slider');

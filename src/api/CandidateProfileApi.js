@@ -1,71 +1,8 @@
 import { expect } from '../common/helpers/pw';
 import { BaseApi } from './BaseApi';
+import { UPDATE_PROFILE_INFORMATION, LATEST_CANDIDATE_PROFILE, UPDATE_CANDIDATE_PROFILE, UPDATE_BIO, CREATE_WORK_PLACE, SEND_CANDIDATE_PROFILE_TO_REVIEW, DEACTIVATE_CANDIDATE_PROFILES } from './constants/queries/candidateProfileQueries';
+import { UPDATE_CONTACTS } from './constants/queries/profileContactsQueries';
 
-const UPDATE_PROFILE_INFORMATION = `
-  mutation updateCandidateProfile(
-    $position: String
-    $specializationsIds: [Int!]
-    $technologiesIds: [Int!]
-  ) {
-    updateCandidateProfile(
-      position: $position
-      specializationsIds: $specializationsIds
-      technologiesIds: $technologiesIds
-    ) {
-      id
-      position
-      status
-    }
-  }
-`;
-
-const LATEST_CANDIDATE_PROFILE = `
-  query latestCandidateProfile {
-    latestCandidateProfile {
-      id
-      status
-      position
-      achievements
-      salary
-    }
-  }
-`;
-
-const UPDATE_CANDIDATE_PROFILE = `
-  mutation updateCandidateProfile(
-    $salary: Float
-    $jobExperienceId: Int
-    $englishLevelId: Int
-    $cities: [CandidateProfileCityInput!]
-    $employmentLocationsIds: [Int!]
-  ) {
-    updateCandidateProfile(
-      salary: $salary
-      jobExperienceId: $jobExperienceId
-      englishLevelId: $englishLevelId
-      cities: $cities
-      employmentLocationsIds: $employmentLocationsIds
-    ) {
-      id
-      salary
-      status
-    }
-  }
-`;
-
-const UPDATE_BIO = `
-  mutation updateCandidateProfile($achievements: String, $workExpectations: String) {
-    updateCandidateProfile(
-      achievements: $achievements
-      workExpectations: $workExpectations
-    ) {
-      id
-      status
-      achievements
-      workExpectations
-    }
-  }
-`;
 
 export class CandidateProfileApi extends BaseApi {
   async updateInformation(variables = {}) {
@@ -86,26 +23,67 @@ export class CandidateProfileApi extends BaseApi {
     });
   }
 
+  async createWorkPlace(variables = {}) {
+    return await this.step('Create workplace', async () => {
+      return await this.graphql(CREATE_WORK_PLACE, variables);
+    });
+  }
+
+  async updateContacts(variables = {}) {
+    return await this.step('Update profile contacts', async () => {
+      return await this.graphql(UPDATE_CONTACTS, variables);
+    });
+  }
+
   async latest() {
     return await this.step('Read latest candidate profile', async () => {
       return await this.graphql(LATEST_CANDIDATE_PROFILE);
     });
   }
 
-  expectInformationSaved({ status, body }, { position }) {
-    this.expectSucceeded(status, body);
+  async sendToReview() {
+    return await this.step('Send candidate profile to review', async () => {
+      return await this.graphql(SEND_CANDIDATE_PROFILE_TO_REVIEW);
+    });
+  }
+
+  async deactivate() {
+    return await this.step('Deactivate candidate profile', async () => {
+      return await this.graphql(DEACTIVATE_CANDIDATE_PROFILES);
+    });
+  }
+
+  assertInformationSaved({ status, body }, { position }) {
+    this.assertSucceeded(status, body);
     const profile = this.payloadOf(body, 'updateCandidateProfile');
     expect(profile.position).toBe(position);
     expect(profile.status).toBe('DRAFT');
   }
 
-  expectMissing({ status, body }) {
-    this.expectSucceeded(status, body);
+  assertMissing({ status, body }) {
+    this.assertSucceeded(status, body);
     expect(this.payloadOf(body, 'latestCandidateProfile')).toBeNull();
   }
 
-  expectDraft({ status, body }, expected = {}) {
-    this.expectSucceeded(status, body);
+  assertOnReview({ status, body }) {
+    this.assertSucceeded(status, body);
+    const profile = this.payloadOf(body, 'sendCandidateProfileToReview')
+      ?? this.payloadOf(body, 'latestCandidateProfile');
+    expect(profile.status).toBe('ON_REVIEW');
+  }
+
+  assertInactive({ status, body }) {
+    this.assertSucceeded(status, body);
+    expect(this.payloadOf(body, 'latestCandidateProfile').status).toBe('INACTIVE');
+  }
+
+  assertDeactivated({ status, body }) {
+    this.assertSucceeded(status, body);
+    expect(this.payloadOf(body, 'deactivateCandidateProfiles')).toBe(true);
+  }
+
+  assertDraft({ status, body }, expected = {}) {
+    this.assertSucceeded(status, body);
     const profile = this.payloadOf(body, 'latestCandidateProfile');
     expect(profile.status).toBe('DRAFT');
 
@@ -114,36 +92,60 @@ export class CandidateProfileApi extends BaseApi {
     }
   }
 
-  expectBioSaved({ status, body }, { achievements }) {
-    this.expectSucceeded(status, body);
+  assertBioSaved({ status, body }, { achievements, workExpectations }) {
+    this.assertSucceeded(status, body);
     const profile = this.payloadOf(body, 'updateCandidateProfile');
     expect(profile.achievements).toBe(achievements);
+
+    if (workExpectations !== undefined) {
+      expect(profile.workExpectations).toBe(workExpectations);
+    }
+
     expect(profile.status).toBe('DRAFT');
   }
 
-  expectNotInteger(body) {
+  assertWorkPlaceSaved({ status, body }, { title, companyName }) {
+    this.assertSucceeded(status, body);
+    const place = this.payloadOf(body, 'createWorkPlace');
+    expect(place.title).toBe(title);
+    expect(place.companyName).toBe(companyName);
+    expect(place.id).toEqual(expect.any(Number));
+  }
+
+  assertContactsSaved({ status, body }, { firstName, lastName, linkedinUrl }) {
+    this.assertSucceeded(status, body);
+    const user = this.payloadOf(body, 'updateProfileContacts');
+    expect(user.firstName).toBe(firstName);
+    expect(user.lastName).toBe(lastName);
+
+    if (linkedinUrl !== undefined) {
+      expect(user.linkedinUrl).toBe(linkedinUrl);
+    }
+  }
+
+  assertNotInteger(body) {
     expect(this.payloadOf(body, 'updateCandidateProfile')).toBeNull();
     expect(body.errors?.[0]?.message ?? '').toContain('Int cannot represent non-integer value');
   }
 
-  expectSaved({ status, body }, { salary }) {
-    this.expectSucceeded(status, body);
+  assertSaved({ status, body }, { salary }) {
+    this.assertSucceeded(status, body);
     const profile = this.payloadOf(body, 'updateCandidateProfile');
     expect(profile.salary).toBe(salary);
     expect(profile.status).toBe('DRAFT');
   }
 
-  expectNotSaved(body) {
+  assertNotSaved(body) {
     expect(this.payloadOf(body, 'updateCandidateProfile')).toBeNull();
     expect(body.errors?.length ?? 0).toBeGreaterThan(0);
   }
 
-  expectSalaryNotNumeric(body) {
+  assertSalaryNotNumeric(body) {
     expect(this.payloadOf(body, 'updateCandidateProfile')).toBeNull();
     expect(body.errors?.[0]?.message ?? '').toContain('Float cannot represent non numeric value');
   }
 
-  expectForbidden(body) {
+  assertForbidden(body) {
     expect(this.payloadOf(body, 'updateCandidateProfile')).toBeNull();
     expect(body.errors?.[0]?.message).toBe('login_not_authorized');
     expect(body.errors?.[0]?.extensions?.code).toBe('FORBIDDEN');

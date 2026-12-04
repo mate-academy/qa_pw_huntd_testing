@@ -6,6 +6,6 @@ test('User can successfully sign in with email and password', mark(LABEL.smoke),
 }) => {
   const response = await signInApi.signIn(registeredUser);
 
-  signInApi.expectSignedIn(response, registeredUser);
-  await signInApi.expectSessionToken();
+  signInApi.assertSignedIn(response, registeredUser);
+  await signInApi.assertSessionToken();
 });

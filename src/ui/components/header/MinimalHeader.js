@@ -4,7 +4,7 @@ import { expect } from '@playwright/test';
 export class MinimalHeader extends AuthorizedHeader {
   #navigation;
 
-  constructor(page, userId = 0, role) {
+  constructor(page, userId, role) {
     super(page, userId, role);
 
     this.#navigation = this.root.locator('[class*=HeaderNav_nav]');

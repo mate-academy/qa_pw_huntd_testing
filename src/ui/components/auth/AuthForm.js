@@ -11,7 +11,7 @@ export class AuthForm extends BaseComponent {
   #emailRequiredError;
   #passwordRequiredError;
 
-  constructor(page, userId = 0) {
+  constructor(page, userId) {
     super(page, userId);
 
     this.#emailInput = page.getByRole('textbox', { name: 'Email' });

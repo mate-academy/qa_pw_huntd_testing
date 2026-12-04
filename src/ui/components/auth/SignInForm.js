@@ -10,7 +10,7 @@ export class SignInForm extends AuthForm {
   #wrongEmailError;
   #emptyFieldError;
 
-  constructor(page, userId = 0) {
+  constructor(page, userId) {
     super(page, userId);
 
     this.#submitButton = page.getByRole('button', { name: /^sign in$/i });

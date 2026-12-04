@@ -16,7 +16,7 @@ test.describe('Negative registration API', () => {
   }) => {
     const { body } = await signUpApi.signUp({ email: '', password: '', repeatPassword: '' });
 
-    signUpApi.expectRejected(body, {
+    signUpApi.assertRejected(body, {
       email: 'REQUIRED',
       password: 'REQUIRED',
       repeatPassword: 'REQUIRED',
@@ -29,7 +29,7 @@ test.describe('Negative registration API', () => {
   }) => {
     const { body } = await signUpApi.signUp({ ...newUser, email: '' });
 
-    signUpApi.expectRejected(body, { email: 'REQUIRED' });
+    signUpApi.assertRejected(body, { email: 'REQUIRED' });
   });
 
   test('Returns email required when email is blank', mark(LABEL.minorNegative), async ({
@@ -38,7 +38,7 @@ test.describe('Negative registration API', () => {
   }) => {
     const { body } = await signUpApi.signUp({ ...newUser, email: '   ' });
 
-    signUpApi.expectRejected(body, { email: 'REQUIRED' });
+    signUpApi.assertRejected(body, { email: 'REQUIRED' });
   });
 
   test('Returns password errors when password and repeat are empty', mark(LABEL.minorNegative), async ({
@@ -51,7 +51,7 @@ test.describe('Negative registration API', () => {
       repeatPassword: '',
     });
 
-    signUpApi.expectRejected(body, {
+    signUpApi.assertRejected(body, {
       password: 'REQUIRED',
       repeatPassword: 'REQUIRED',
     });
@@ -63,7 +63,7 @@ test.describe('Negative registration API', () => {
   }) => {
     const { body } = await signUpApi.signUp({ ...newUser, repeatPassword: '' });
 
-    signUpApi.expectRejected(body, { repeatPassword: 'REQUIRED' });
+    signUpApi.assertRejected(body, { repeatPassword: 'REQUIRED' });
   });
 
   test('Returns password required and mismatch when repeat is filled alone', mark(LABEL.normalNegative), async ({
@@ -76,7 +76,7 @@ test.describe('Negative registration API', () => {
       repeatPassword: newUser.password,
     });
 
-    signUpApi.expectRejected(body, {
+    signUpApi.assertRejected(body, {
       password: 'REQUIRED',
       repeatPassword: 'FIELDS_NOT_EQUAL',
     });
@@ -89,7 +89,7 @@ test.describe('Negative registration API', () => {
     }) => {
       const { body } = await signUpApi.signUp({ ...newUser, email });
 
-      signUpApi.expectRejected(body, { email: 'WRONG_EMAIL' });
+      signUpApi.assertRejected(body, { email: 'WRONG_EMAIL' });
     });
   }
 
@@ -112,7 +112,7 @@ test.describe('Negative registration API', () => {
       repeatPassword: `${newUser.password}a`,
     });
 
-    signUpApi.expectRejected(body, { repeatPassword: 'FIELDS_NOT_EQUAL' });
+    signUpApi.assertRejected(body, { repeatPassword: 'FIELDS_NOT_EQUAL' });
   });
 
   test('Returns password required when the password is blank', mark(LABEL.minorNegative), async ({
@@ -125,7 +125,7 @@ test.describe('Negative registration API', () => {
       repeatPassword: '        ',
     });
 
-    signUpApi.expectRejected(body, {
+    signUpApi.assertRejected(body, {
       password: 'REQUIRED',
       repeatPassword: 'REQUIRED',
     });

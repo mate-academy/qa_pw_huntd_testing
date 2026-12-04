@@ -14,7 +14,7 @@ import {
 } from '../../../../src/common/testData/jobExpectations';
 
 test.describe.configure({ timeout: 60_000 });
-test.use({ users: ['draft'] });
+test.use({ users: ['candidateDraft'] });
 
 test('Role stays editable after draft', mark(LABEL.smoke), async ({ session }) => {
   const profile = session.at(CandidateProfilePage);

@@ -6,7 +6,7 @@ export class BaseHeader extends BaseComponent {
   #logo;
   #logoLink;
 
-  constructor(page, userId = 0) {
+  constructor(page, userId) {
     super(page, userId);
 
     this.root = page.getByRole('banner');

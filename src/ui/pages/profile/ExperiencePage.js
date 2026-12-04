@@ -10,7 +10,7 @@ export class ExperiencePage extends BasePage {
   #intro;
   #activeStep;
 
-  constructor(page, userId = 0) {
+  constructor(page, userId) {
     super(page, userId);
 
     this._url = PAGES.candidateExperience;

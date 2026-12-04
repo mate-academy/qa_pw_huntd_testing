@@ -15,7 +15,7 @@ export class ForgotPasswordPage extends BasePage {
   #wrongEmailError;
   #sentMessage;
 
-  constructor(page, userId = 0) {
+  constructor(page, userId) {
     super(page, userId);
 
     this._url = PAGES.forgotPassword;

@@ -27,7 +27,7 @@ test('Opening the role page does not make a candidate', mark(LABEL.normalPositiv
   await profile.header.assertNoDraft();
 
   await CandidateProfileApi.withStorage(session.user.storageState, async (api) => {
-    api.expectMissing(await api.latest());
+    api.assertMissing(await api.latest());
   });
 });
 
@@ -44,7 +44,7 @@ test('Saving the role shows draft in the header', mark(LABEL.smoke), async ({
   await profile.header.assertDraft();
 
   await CandidateProfileApi.withStorage(session.user.storageState, async (api) => {
-    api.expectDraft(await api.latest(), { position: POSITION });
+    api.assertDraft(await api.latest(), { position: POSITION });
   });
 });
 
@@ -70,7 +70,7 @@ test('Saving job expectations shows draft in the header', mark(LABEL.smoke), asy
   await expectations.header.assertDraft();
 
   await CandidateProfileApi.withStorage(session.user.storageState, async (api) => {
-    api.expectDraft(await api.latest());
+    api.assertDraft(await api.latest());
   });
 });
 
@@ -84,6 +84,6 @@ test('Saving bio shows draft in the header', mark(LABEL.smoke), async ({
   await bio.header.assertDraft();
 
   await CandidateProfileApi.withStorage(session.user.storageState, async (api) => {
-    api.expectDraft(await api.latest(), { achievements: ACHIEVEMENTS });
+    api.assertDraft(await api.latest(), { achievements: ACHIEVEMENTS });
   });
 });

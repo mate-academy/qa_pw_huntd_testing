@@ -3,7 +3,7 @@ import { ExperiencePage } from '../../../../../src/ui/pages/profile/ExperiencePa
 import { ERROR, WORK, period } from '../../../../../src/common/testData/workExperience';
 
 test.describe.configure({ timeout: 60_000 });
-test.use({ users: ['draft'] });
+test.use({ users: ['candidateDraft'] });
 
 const ready = {
   role: WORK.role,

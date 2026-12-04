@@ -10,7 +10,7 @@ export class CompanyDetailsForm extends BaseComponent {
   #roleEmptyError;
   #companyEmptyError;
 
-  constructor(page, userId = 0) {
+  constructor(page, userId) {
     super(page, userId);
 
     this.#roleInput = page.getByRole('textbox', { name: 'My role' });

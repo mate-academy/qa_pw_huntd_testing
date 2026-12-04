@@ -6,7 +6,7 @@ export class HotJobsSection extends BaseComponent {
   #subtitle;
   #applyButtons;
 
-  constructor(page, userId = 0) {
+  constructor(page, userId) {
     super(page, userId);
 
     this.#title = page.getByRole('heading', { name: 'Your unicorn is waiting' });

@@ -13,7 +13,7 @@ export class SignUpForm extends AuthForm {
   #emptyFieldError;
   #emailTakenError;
 
-  constructor(page, userId = 0) {
+  constructor(page, userId) {
     super(page, userId);
 
     this.#repeatPasswordInput = page.getByRole('textbox', { name: 'Repeat password', exact: true });

@@ -11,7 +11,7 @@ export class BioForm extends BaseComponent {
   #saveButton;
   #achievementsRequired;
 
-  constructor(page, userId = 0) {
+  constructor(page, userId) {
     super(page, userId);
 
     this.#achievementsInput = page.locator('#achievements');

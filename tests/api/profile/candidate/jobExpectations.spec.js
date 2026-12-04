@@ -24,14 +24,14 @@ test('Guest cannot update job expectations', mark(LABEL.criticalNegative), async
 }) => {
   const { body } = await candidateProfileApi.update(expectations());
 
-  candidateProfileApi.expectForbidden(body);
+  candidateProfileApi.assertForbidden(body);
 });
 
 test.describe('Candidate job expectations API', () => {
   test.beforeEach(async ({ signUpApi, newUser }) => {
     const signedUp = await signUpApi.signUp(newUser);
 
-    signUpApi.expectSignedUp(signedUp, newUser);
+    signUpApi.assertSignedUp(signedUp, newUser);
   });
 
   test('Rejects an empty update', mark(LABEL.criticalNegative), async ({
@@ -39,7 +39,7 @@ test.describe('Candidate job expectations API', () => {
   }) => {
     const { body } = await candidateProfileApi.update({});
 
-    candidateProfileApi.expectNotSaved(body);
+    candidateProfileApi.assertNotSaved(body);
   });
 
   test('Rejects an update without salary', mark(LABEL.normalNegative), async ({
@@ -50,7 +50,7 @@ test.describe('Candidate job expectations API', () => {
 
     const { body } = await candidateProfileApi.update(payload);
 
-    candidateProfileApi.expectNotSaved(body);
+    candidateProfileApi.assertNotSaved(body);
   });
 
   test('Rejects an update without job experience', mark(LABEL.normalNegative), async ({
@@ -61,7 +61,7 @@ test.describe('Candidate job expectations API', () => {
 
     const { body } = await candidateProfileApi.update(payload);
 
-    candidateProfileApi.expectNotSaved(body);
+    candidateProfileApi.assertNotSaved(body);
   });
 
   test('Rejects an update without English level', mark(LABEL.normalNegative), async ({
@@ -72,7 +72,7 @@ test.describe('Candidate job expectations API', () => {
 
     const { body } = await candidateProfileApi.update(payload);
 
-    candidateProfileApi.expectNotSaved(body);
+    candidateProfileApi.assertNotSaved(body);
   });
 
   test('Rejects an update without a city', mark(LABEL.normalNegative), async ({
@@ -80,7 +80,7 @@ test.describe('Candidate job expectations API', () => {
   }) => {
     const { body } = await candidateProfileApi.update(expectations({ cities: [] }));
 
-    candidateProfileApi.expectNotSaved(body);
+    candidateProfileApi.assertNotSaved(body);
   });
 
   test('Rejects a word in salary', mark(LABEL.normalNegative), async ({
@@ -88,7 +88,7 @@ test.describe('Candidate job expectations API', () => {
   }) => {
     const { body } = await candidateProfileApi.update(expectations({ salary: 'abc' }));
 
-    candidateProfileApi.expectSalaryNotNumeric(body);
+    candidateProfileApi.assertSalaryNotNumeric(body);
   });
 
   test('Rejects salary below the monthly minimum', mark(LABEL.normalNegative), async ({
@@ -96,7 +96,7 @@ test.describe('Candidate job expectations API', () => {
   }) => {
     const { body } = await candidateProfileApi.update(expectations({ salary: monthly.below }));
 
-    candidateProfileApi.expectNotSaved(body);
+    candidateProfileApi.assertNotSaved(body);
   });
 
   test('Saves salary at the monthly minimum', mark(LABEL.normalPositive), async ({
@@ -104,7 +104,7 @@ test.describe('Candidate job expectations API', () => {
   }) => {
     const response = await candidateProfileApi.update(expectations({ salary: monthly.min }));
 
-    candidateProfileApi.expectSaved(response, { salary: monthly.min });
+    candidateProfileApi.assertSaved(response, { salary: monthly.min });
   });
 
   test('Saves salary at the monthly maximum', mark(LABEL.normalPositive), async ({
@@ -112,7 +112,7 @@ test.describe('Candidate job expectations API', () => {
   }) => {
     const response = await candidateProfileApi.update(expectations({ salary: monthly.max }));
 
-    candidateProfileApi.expectSaved(response, { salary: monthly.max });
+    candidateProfileApi.assertSaved(response, { salary: monthly.max });
   });
 
   test('Rejects salary above the monthly maximum', mark(LABEL.normalNegative), async ({
@@ -120,7 +120,7 @@ test.describe('Candidate job expectations API', () => {
   }) => {
     const { body } = await candidateProfileApi.update(expectations({ salary: monthly.above }));
 
-    candidateProfileApi.expectNotSaved(body);
+    candidateProfileApi.assertNotSaved(body);
   });
 
   test('Rejects a city that does not exist', mark(LABEL.normalNegative), async ({
@@ -128,7 +128,7 @@ test.describe('Candidate job expectations API', () => {
   }) => {
     const { body } = await candidateProfileApi.update(expectations({ cities: [MISSING_CITY] }));
 
-    candidateProfileApi.expectNotSaved(body);
+    candidateProfileApi.assertNotSaved(body);
   });
 
   test('Rejects an unknown job experience', mark(LABEL.normalNegative), async ({
@@ -138,7 +138,7 @@ test.describe('Candidate job expectations API', () => {
       jobExperienceId: EXPERIENCE_ID.unknown,
     }));
 
-    candidateProfileApi.expectNotSaved(body);
+    candidateProfileApi.assertNotSaved(body);
   });
 
   test('Rejects an unknown English level', mark(LABEL.normalNegative), async ({
@@ -148,7 +148,7 @@ test.describe('Candidate job expectations API', () => {
       englishLevelId: ENGLISH_ID.unknown,
     }));
 
-    candidateProfileApi.expectNotSaved(body);
+    candidateProfileApi.assertNotSaved(body);
   });
 
   test('Rejects an unknown employment option', mark(LABEL.normalNegative), async ({
@@ -158,6 +158,6 @@ test.describe('Candidate job expectations API', () => {
       employmentLocationsIds: [EMPLOYMENT_ID.unknown],
     }));
 
-    candidateProfileApi.expectNotSaved(body);
+    candidateProfileApi.assertNotSaved(body);
   });
 });

@@ -1,4 +1,6 @@
 import { BaseComponent } from '../BaseComponent';
+import { SelectField } from './SelectField';
+import { SalaryPeriod } from './SalaryPeriod';
 import { expect } from '@playwright/test';
 
 const SALARY_REQUIRED = 'Salary is required';
@@ -13,7 +15,9 @@ const EMPLOYMENT = {
 
 export class JobExpectationsForm extends BaseComponent {
   #salaryInput;
-  #menu;
+  #experience;
+  #english;
+  #period;
   #suggestions;
   #saveButton;
   #salaryRequired;
@@ -22,11 +26,13 @@ export class JobExpectationsForm extends BaseComponent {
   #locationRequired;
   #employmentError;
 
-  constructor(page, userId = 0) {
+  constructor(page, userId) {
     super(page, userId);
 
     this.#salaryInput = page.locator('#salary');
-    this.#menu = page.locator('.select__menu');
+    this.#experience = new SelectField(page, userId, 'job-experience');
+    this.#english = new SelectField(page, userId, 'english-level');
+    this.#period = new SalaryPeriod(page, userId);
     this.#suggestions = page.locator('.pac-item');
     this.#saveButton = page.getByRole('button', { name: /save and continue/i });
     this.#salaryRequired = this.#fieldError('salary', SALARY_REQUIRED);
@@ -59,17 +65,17 @@ export class JobExpectationsForm extends BaseComponent {
     return this.page.locator(`input[name="employmentLocations"][value="${value}"]`);
   }
 
+  #select(inputId) {
+    return inputId === 'english-level' ? this.#english : this.#experience;
+  }
+
   async #openSelect(inputId) {
-    const control = this.#field(inputId).locator('.select__control');
-    await control.evaluate((el) => el.scrollIntoView({ block: 'center' }));
-    const box = await control.boundingBox();
-    await this.page.mouse.click(box.x + 24, box.y + box.height / 2);
-    await expect(this.#menu).toBeVisible();
+    await this.#select(inputId).openByControl();
   }
 
   async #typeIntoSelect(inputId, query) {
     await this.#openSelect(inputId);
-    await this.page.locator(`#${inputId}`).pressSequentially(query);
+    await this.#select(inputId).type(query);
   }
 
   async #focusPlace(inputId) {
@@ -133,13 +139,13 @@ export class JobExpectationsForm extends BaseComponent {
 
   async chooseAnnual() {
     await this.step('Choose annual salary', async () => {
-      await this.page.getByRole('button', { name: 'Annual', exact: true }).click();
+      await this.#period.choose('Annual');
     });
   }
 
   async chooseMonthly() {
     await this.step('Choose monthly salary', async () => {
-      await this.page.getByRole('button', { name: 'Monthly', exact: true }).click();
+      await this.#period.choose('Monthly');
     });
   }
 
@@ -151,8 +157,8 @@ export class JobExpectationsForm extends BaseComponent {
 
   async selectExperience(experience) {
     await this.step(`Select job experience ${experience}`, async () => {
-      await this.#openSelect('job-experience');
-      await this.#menu.locator('.select__option').getByText(experience, { exact: true }).click();
+      await this.#experience.openByControl();
+      await this.#experience.choose(experience);
     });
   }
 
@@ -164,14 +170,14 @@ export class JobExpectationsForm extends BaseComponent {
 
   async selectEnglishLevel(level) {
     await this.step(`Select English level ${level}`, async () => {
-      await this.#openSelect('english-level');
-      await this.#menu.locator('.select__option').getByText(level, { exact: true }).click();
+      await this.#english.openByControl();
+      await this.#english.choose(level);
     });
   }
 
   async chooseListedOption(name) {
     await this.step(`Choose ${name}`, async () => {
-      await this.#menu.locator('.select__option').getByText(name, { exact: true }).click();
+      await this.#english.choose(name);
     });
   }
 
@@ -258,13 +264,13 @@ export class JobExpectationsForm extends BaseComponent {
 
   async assertPeriod(period) {
     await this.step(`Assert ${period} salary is selected`, async () => {
-      await expect(this.page.getByRole('button', { name: period, exact: true })).toHaveClass(/is-active/);
+      await this.#period.assertSelected(period);
     });
   }
 
   async assertOptions(names) {
     await this.step(`Assert options are ${names.join(', ')}`, async () => {
-      await expect(this.#menu.locator('.select__option')).toHaveText(names);
+      await this.#experience.assertOptions(names);
     });
   }
 
@@ -276,13 +282,13 @@ export class JobExpectationsForm extends BaseComponent {
 
   async assertExperience(experience) {
     await this.step(`Assert job experience is ${experience}`, async () => {
-      await expect(this.#field('job-experience').locator('.select__single-value')).toHaveText(experience);
+      await this.#experience.assertSingleValue(experience);
     });
   }
 
   async assertEnglishLevel(level) {
     await this.step(`Assert English level is ${level}`, async () => {
-      await expect(this.#field('english-level').locator('.select__single-value')).toHaveText(level);
+      await this.#english.assertSingleValue(level);
     });
   }
 
@@ -300,8 +306,8 @@ export class JobExpectationsForm extends BaseComponent {
 
   async assertExperienceEmpty() {
     await this.step('Assert job experience is empty', async () => {
-      await expect(this.#field('job-experience').locator('.select__placeholder')).toHaveText('Job experience');
-      await expect(this.page.locator('#job-experience')).toHaveValue('');
+      await this.#experience.assertPlaceholder('Job experience');
+      await this.#experience.assertEmptyInput();
     });
   }
 
@@ -422,8 +428,8 @@ export class JobExpectationsForm extends BaseComponent {
       await expect(this.#salaryInput).toHaveAttribute('placeholder', 'Desired salary in $');
       await expect(this.page.getByRole('button', { name: 'Annual', exact: true })).toBeVisible();
       await expect(this.page.getByRole('button', { name: 'Monthly', exact: true })).toBeVisible();
-      await expect(this.#field('job-experience').locator('.select__placeholder')).toHaveText('Job experience');
-      await expect(this.#field('english-level').locator('.select__placeholder')).toHaveText('English level');
+      await this.#experience.assertPlaceholder('Job experience');
+      await this.#english.assertPlaceholder('English level');
       await expect(this.#field('location').locator('.select__placeholder')).toHaveText('City');
       await expect(this.page.getByText('remote', { exact: true })).toBeVisible();
       await expect(this.page.getByText('office', { exact: true })).toBeVisible();

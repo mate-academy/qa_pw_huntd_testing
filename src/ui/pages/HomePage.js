@@ -13,7 +13,7 @@ import { expect } from '@playwright/test';
 export class HomePage extends BasePage {
   #bonusTitle;
 
-  constructor(page, userId = 0) {
+  constructor(page, userId) {
     super(page, userId);
 
     this._url = PAGES.home;

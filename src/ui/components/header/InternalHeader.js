@@ -8,7 +8,7 @@ export class InternalHeader extends AuthorizedHeader {
   #jobsLink;
   #chatsLink;
 
-  constructor(page, userId = 0, role) {
+  constructor(page, userId, role) {
     super(page, userId, role);
 
     this.#navigation = this.root.locator('[class*=HeaderNav_nav]');

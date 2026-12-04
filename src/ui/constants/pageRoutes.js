@@ -9,6 +9,7 @@ export const PAGES = {
   forgotPassword: `${BASE_URL}/forgot-password`,
 
   candidates: `${BASE_URL}/candidates`,
+  developers: `${BASE_URL}/developers`,
   jobs: `${BASE_URL}/jobs`,
   chats: `${BASE_URL}/chats`,
 
@@ -27,7 +28,7 @@ export const PAGES = {
   recruiterProfile: `${BASE_URL}/profile/recruiter`,
   recruiterEditProfile: `${BASE_URL}/profile/recruiter/company-info`,
   recruiterContacts: `${BASE_URL}/profile/contacts?preview=recruiter`,
-
+  perfectCandidate: `${BASE_URL}/profile/perfect-candidate`,
 
   recruiterPreview: `${BASE_URL}/profile-preview/recruiter`,
   hiringManagement: `${BASE_URL}/profile/hiring-management/hirings`,

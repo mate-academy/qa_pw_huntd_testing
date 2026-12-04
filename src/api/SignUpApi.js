@@ -1,14 +1,6 @@
 import { expect } from '../common/helpers/pw';
 import { BaseApi } from './BaseApi';
-
-const SIGN_UP = `
-  mutation signUp($email: String!, $password: String!, $repeatPassword: String!) {
-    signUp(email: $email, password: $password, repeatPassword: $repeatPassword) {
-      id
-      email
-    }
-  }
-`;
+import { SIGN_UP } from './constants/queries/signUpQuery';
 
 export class SignUpApi extends BaseApi {
   async signUp({ email, password, repeatPassword }) {
@@ -17,12 +9,12 @@ export class SignUpApi extends BaseApi {
     });
   }
 
-  expectSignedUp({ status, body }, { email }) {
-    this.expectSucceeded(status, body);
+  assertSignedUp({ status, body }, { email }) {
+    this.assertSucceeded(status, body);
     expect(this.payloadOf(body, 'signUp').email).toBe(email);
   }
 
-  expectRejected(body, validation) {
-    super.expectRejected(body, 'signUp', validation);
+  assertRejected(body, validation) {
+    super.assertRejected(body, 'signUp', validation);
   }
 }

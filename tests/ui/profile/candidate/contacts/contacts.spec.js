@@ -101,7 +101,7 @@ test.describe('without draft', () => {
 });
 
 test.describe('with draft', () => {
-  test.use({ users: ['draft'] });
+  test.use({ users: ['candidateDraft'] });
 
   test('User sees activate profile', mark(LABEL.smoke), async ({ session }) => {
     const contacts = session.at(ContactsPage);

@@ -12,7 +12,7 @@ test.describe('Negative sign in API', () => {
   }) => {
     const { body } = await signInApi.signIn({ email: '', password: '' });
 
-    signInApi.expectRejected(body, {
+    signInApi.assertRejected(body, {
       email: 'REQUIRED',
       password: 'REQUIRED',
     });
@@ -24,7 +24,7 @@ test.describe('Negative sign in API', () => {
   }) => {
     const { body } = await signInApi.signIn({ ...registeredUser, email: '' });
 
-    signInApi.expectRejected(body, { email: 'REQUIRED' });
+    signInApi.assertRejected(body, { email: 'REQUIRED' });
   });
 
   test('Returns email required when email is blank', mark(LABEL.minorNegative), async ({
@@ -33,7 +33,7 @@ test.describe('Negative sign in API', () => {
   }) => {
     const { body } = await signInApi.signIn({ ...registeredUser, email: '   ' });
 
-    signInApi.expectRejected(body, { email: 'REQUIRED' });
+    signInApi.assertRejected(body, { email: 'REQUIRED' });
   });
 
   test('Returns password required when password is empty', mark(LABEL.minorNegative), async ({
@@ -42,7 +42,7 @@ test.describe('Negative sign in API', () => {
   }) => {
     const { body } = await signInApi.signIn({ ...registeredUser, password: '' });
 
-    signInApi.expectRejected(body, { password: 'REQUIRED' });
+    signInApi.assertRejected(body, { password: 'REQUIRED' });
   });
 
   test('Returns password required when the password is blank', mark(LABEL.minorNegative), async ({
@@ -51,7 +51,7 @@ test.describe('Negative sign in API', () => {
   }) => {
     const { body } = await signInApi.signIn({ ...registeredUser, password: '   ' });
 
-    signInApi.expectRejected(body, { password: 'REQUIRED' });
+    signInApi.assertRejected(body, { password: 'REQUIRED' });
   });
 
   for (const email of wrongEmails) {
@@ -61,7 +61,7 @@ test.describe('Negative sign in API', () => {
     }) => {
       const { body } = await signInApi.signIn({ ...registeredUser, email });
 
-      signInApi.expectRejected(body, { email: 'WRONG_EMAIL' });
+      signInApi.assertRejected(body, { email: 'WRONG_EMAIL' });
     });
   }
 
@@ -74,7 +74,7 @@ test.describe('Negative sign in API', () => {
       password: `${registeredUser.password}a`,
     });
 
-    signInApi.expectInvalidCredentials(body);
+    signInApi.assertInvalidCredentials(body);
   });
 
   test('Returns invalid credentials for an unknown email', mark(LABEL.criticalNegative), async ({
@@ -83,6 +83,6 @@ test.describe('Negative sign in API', () => {
   }) => {
     const { body } = await signInApi.signIn(newUser);
 
-    signInApi.expectInvalidCredentials(body);
+    signInApi.assertInvalidCredentials(body);
   });
 });

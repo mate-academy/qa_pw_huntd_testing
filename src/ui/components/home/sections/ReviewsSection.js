@@ -4,7 +4,7 @@ import { expect } from '@playwright/test';
 export class ReviewsSection extends BaseComponent {
   #title;
 
-  constructor(page, userId = 0) {
+  constructor(page, userId) {
     super(page, userId);
 
     this.#title = page.getByRole('heading', { name: 'Engineers say about Huntd' });

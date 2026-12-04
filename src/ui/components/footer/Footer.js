@@ -25,7 +25,7 @@ export class Footer extends BaseComponent {
   #viewTop100Link;
   #copyright;
 
-  constructor(page, userId = 0) {
+  constructor(page, userId) {
     super(page, userId);
 
     this.#root = this.page.getByRole('contentinfo');
