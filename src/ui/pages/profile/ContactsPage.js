@@ -13,7 +13,6 @@ const OPENED = {
 export class ContactsPage extends BasePage {
   #title;
   #intro;
-  #opened;
 
   constructor(page, userId, preview = 'candidate') {
     super(page, userId);
@@ -21,29 +20,17 @@ export class ContactsPage extends BasePage {
     const recruiter = preview === 'recruiter';
 
     this._url = recruiter ? PAGES.recruiterContacts : PAGES.candidateContacts;
+    this._urlPattern = OPENED[preview];
     this.header = new MinimalHeader(page, userId, recruiter ? HEADER_ROLE.recruiter : HEADER_ROLE.candidate);
     this.form = new ContactsForm(page, userId);
-    this.#opened = OPENED[preview];
 
     this.#title = page.getByRole('heading', { name: 'Contact Information', level: 1 });
     this.#intro = page.getByText('This information can be viewed by a particular hiring manager only when you decide to share it');
   }
 
-  async assertOpened() {
-    await this.step('Assert Contacts page is opened', async () => {
-      await expect(this.page).toHaveURL(this.#opened);
-    });
-  }
-
   async assertContinuedToFeedback() {
     await this.step('Assert feedback step is opened', async () => {
       await expect(this.page).toHaveURL(/\/profile\/feedback\?preview=candidate$/);
-    });
-  }
-
-  async assertRedirectedToSignIn() {
-    await this.step('Assert guest is sent to sign in', async () => {
-      await expect(this.page).toHaveURL(/\/sign-in\?redirectUrl=/);
     });
   }
 

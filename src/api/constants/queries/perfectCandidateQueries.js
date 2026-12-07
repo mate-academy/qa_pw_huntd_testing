@@ -1,19 +1,11 @@
-import { API } from '../apiRoutes';
+import { graphqlBody } from './graphqlRequest';
 
 const PERFECT_CANDIDATES_AMOUNT = 'perfectCandidatesAmount';
 
 export function isFilteredAmountRequest(request) {
-  if (request.url() !== API.graphql) {
-    return false;
-  }
+  const body = graphqlBody(request);
+  const where = body?.variables?.where ?? {};
 
-  try {
-    const body = JSON.parse(request.postData() || '');
-    const where = body.variables?.where ?? {};
-
-    // Пустой where — запрос страницы без фильтра. Его присылает загрузка, не смена фильтра.
-    return body.operationName === PERFECT_CANDIDATES_AMOUNT && Object.keys(where).length > 0;
-  } catch {
-    return false;
-  }
+  // Пустой where — запрос страницы без фильтра. Его присылает загрузка, не смена фильтра.
+  return body?.operationName === PERFECT_CANDIDATES_AMOUNT && Object.keys(where).length > 0;
 }

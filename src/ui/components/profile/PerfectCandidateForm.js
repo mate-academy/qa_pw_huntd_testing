@@ -9,6 +9,8 @@ export class PerfectCandidateForm extends CandidateSearchForm {
   #salaryRange;
   #timezoneRange;
   #next;
+  #country;
+  #cityPrompt;
 
   constructor(page, userId) {
     super(page, userId);
@@ -17,6 +19,8 @@ export class PerfectCandidateForm extends CandidateSearchForm {
     this.#salaryRange = page.locator('label[for="salary-range"]').locator('..').locator('[class*=sliderValues]');
     this.#timezoneRange = page.getByText(TIMEZONE_RANGE, { exact: true });
     this.#next = page.getByRole('button', { name: 'Next', exact: true });
+    this.#country = page.getByRole('button', { name: 'Country/city', exact: true });
+    this.#cityPrompt = page.getByText('Select city or country', { exact: true });
   }
 
   async chooseMonthly() {
@@ -27,8 +31,8 @@ export class PerfectCandidateForm extends CandidateSearchForm {
 
   async chooseCountry() {
     await this.step('Choose country or city', async () => {
-      await this.page.getByRole('button', { name: 'Country/city', exact: true }).click();
-      await expect(this.page.getByText('Select city or country', { exact: true })).toBeVisible();
+      await this.#country.click();
+      await expect(this.#cityPrompt).toBeVisible();
     });
   }
 
@@ -75,8 +79,8 @@ export class PerfectCandidateForm extends CandidateSearchForm {
 
   async assertCountry() {
     await this.step('Assert country or city filter is visible', async () => {
-      await expect(this.page.getByRole('button', { name: 'Country/city', exact: true })).toHaveClass(/is-active/);
-      await expect(this.page.getByText('Select city or country', { exact: true })).toBeVisible();
+      await expect(this.#country).toHaveClass(/is-active/);
+      await expect(this.#cityPrompt).toBeVisible();
       await expect(this.locations.input).toBeVisible();
       await expect(this.locations.input).toHaveAttribute('placeholder', 'Enter a location');
       await expect(this.#timezoneRange).toBeHidden();
@@ -92,7 +96,7 @@ export class PerfectCandidateForm extends CandidateSearchForm {
       await expect(this.#salaryRange).toHaveText(SALARY_RANGE.annual);
       await this.experience.assertPlaceholder('Job experience');
       await this.english.assertPlaceholder('English level');
-      await expect(this.page.getByRole('button', { name: 'Country/city', exact: true })).toBeVisible();
+      await expect(this.#country).toBeVisible();
       await expect(this.#next).toBeVisible();
       await this.assertTimezone();
       await this.assertNextDisabled();

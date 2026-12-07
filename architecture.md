@@ -96,6 +96,8 @@ flowchart TD
   userBuilder["UserBuilder"]
   candidateBuilder["CandidateProfileBuilder"]
   recruiterBuilder["RecruiterProfileBuilder"]
+  profileBuilder["ProfileBuilder"]
+  contactsApi["profileContacts.js"]
   signUp["SignUpApi"]
   signIn["SignInApi"]
   candidateApi["CandidateProfileApi"]
@@ -112,10 +114,15 @@ flowchart TD
   factory --> signUp
   factory --> candidateBuilder
   factory --> recruiterBuilder
+  candidateBuilder --> profileBuilder
+  recruiterBuilder --> profileBuilder
   candidateBuilder --> candidateApi
   candidateBuilder --> data
   recruiterBuilder --> recruiterApi
   recruiterBuilder --> data
+  candidateApi --> contactsApi
+  recruiterApi --> contactsApi
+  contactsApi --> queries
   signUp --> base
   signIn --> base
   candidateApi --> base
@@ -132,7 +139,7 @@ flowchart TD
   client --> Logger
 ```
 
-`AccountFactory`, `CandidateProfileBuilder` и `RecruiterProfileBuilder` лежат в `src/api/accounts`. Это сборка аккаунта запросами, не сценарий пользователя. `AccountFactory.create(kind)` регистрирует нового пользователя и дописывает только данные этого вида.
+`AccountFactory`, `CandidateProfileBuilder` и `RecruiterProfileBuilder` лежат в `src/api/accounts`. Это сборка аккаунта запросами, не сценарий пользователя. Оба билдера профиля наследуют `ProfileBuilder`: там общие `only`, `without` и `with`. Вместе `only` и `without` вызывать нельзя. `AccountFactory.create(kind)` регистрирует нового пользователя и дописывает только данные этого вида.
 
 | Вид | Кто собирает | Что есть на аккаунте |
 | --- | --- | --- |
@@ -143,7 +150,7 @@ flowchart TD
 | `recruiter` | компания, контакты, `sendRecruiterProfileToReview` | ACTIVE |
 | `candidateRecruiter` | сначала кандидат, затем рекрутер на том же объекте | кандидат DRAFT и рекрутер ACTIVE |
 
-`CandidateProfileApi` и `RecruiterProfileApi` оба вызывают `updateProfileContacts` из `profileContactsQueries`: контакты общие для двух ролей.
+Контакты общие для двух ролей. `CandidateProfileApi` и `RecruiterProfileApi` вызывают `profileContacts.js`, а тот — один запрос `updateProfileContacts` из `profileContactsQueries`.
 
 `ChatApi` в фикстуру `apiClients` не входит. Тест открывает его через `ChatApi.withStorage`, как и остальные клиенты, когда нужны cookie уже открытого окна. `withStorage` поднимает свой API-контекст из `storageState`, потому что встроенный `request` этих cookie не видит.
 
@@ -159,11 +166,13 @@ flowchart TD
   list["CandidateListPage"]
   candidates["CandidatesPage"]
   developers["DevelopersPage"]
+  candidateStep["CandidateStepPage"]
   preview["PreviewPage"]
   candidatePreview["CandidatePreviewPage"]
   recruiterPreview["RecruiterPreviewPage"]
   contacts["ContactsPage"]
   recruiterContacts["RecruiterContactsPage"]
+  settings["AccountSettingsPage"]
 
   search["CandidateSearchForm"]
   perfect["PerfectCandidateForm"]
@@ -183,11 +192,13 @@ flowchart TD
   list --> basePage
   candidates --> list
   developers --> list
+  candidateStep --> basePage
   preview --> basePage
   candidatePreview --> preview
   recruiterPreview --> preview
   contacts --> basePage
   recruiterContacts --> contacts
+  settings --> basePage
 
   search --> baseComponent
   search --> select
@@ -206,7 +217,7 @@ flowchart TD
   signUpForm --> authForm
 ```
 
-Остальные страницы (`SignInPage`, `JobsPage`, `ChatsPage`, шаги профиля кандидата и рекрутера, `HomePage`) наследуют `BasePage` напрямую и складывают в себя свою форму. Формы профиля (`CandidateProfileForm`, `JobExpectationsForm`, `ExperienceForm`, `BioForm`, `ContactsForm`, `CompanyDetailsForm`, `FeedbackForm`, `ReachOutForm`, `AddJobForm`) наследуют `BaseComponent`. Секции главной и `Footer` тоже.
+Шаги Role, Expectations, Experience и Bio наследуют `CandidateStepPage`: общая шапка, заголовок и активный шаг. Остальные страницы (`SignInPage`, `JobsPage`, `ChatsPage`, `AccountSettingsPage`, шаги рекрутера, `HomePage`) наследуют `BasePage` напрямую и складывают в себя свою форму. `AccountSettingsPage` держит полную шапку и две вкладки: соцсети и смена пароля. Отдельной формы у неё нет, пароль на экране замаскирован. Формы профиля (`CandidateProfileForm`, `JobExpectationsForm`, `ExperienceForm`, `BioForm`, `ContactsForm`, `CompanyDetailsForm`, `FeedbackForm`, `ReachOutForm`, `AddJobForm`) наследуют `BaseComponent`. Одинаковый поиск ошибки поля живёт в `formField.js`. Секции главной и `Footer` тоже наследуют `BaseComponent`.
 
 `InternalHeader` и `MinimalHeader` получают меню двух ролей от `AuthorizedHeader`. Поэтому переключение Candidate / Recruiter доступно и на странице с полной шапкой, и на шаге мастера.
 

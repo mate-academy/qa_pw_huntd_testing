@@ -1,14 +1,28 @@
-import { ROLE, SKILLS, VALID_PROFILE } from './candidateProfile';
+import { ROLE_NAME_BY_ID, VALID_PROFILE, skillName } from './candidateProfile';
 import { ACHIEVEMENTS, WORK_EXPECTATIONS } from './candidateBio';
 import { FIRST_NAME, LAST_NAME, LINKEDIN } from './candidateContacts';
 import {
-  BERLIN,
+  EMPLOYMENT_ID,
+  ENGLISH_ID,
   ENGLISH_LEVEL,
   EXPERIENCE,
+  EXPERIENCE_ID,
   VALID_EXPECTATIONS,
   formatPreviewSalary,
 } from './jobExpectations';
 import { MONTHS, WORK, period } from './workExperience';
+
+const EXPERIENCE_LABEL = {
+  [EXPERIENCE_ID.threeToFive]: EXPERIENCE,
+};
+
+const ENGLISH_LABEL = {
+  [ENGLISH_ID.upperIntermediate]: ENGLISH_LEVEL,
+};
+
+const EMPLOYMENT_LABEL = {
+  [EMPLOYMENT_ID.remote]: 'Remotely',
+};
 
 /**
  * Свежий набор данных полного кандидата.
@@ -23,22 +37,33 @@ export function buildCompleteCandidate(overrides = {}) {
     technologiesIds: [...VALID_PROFILE.technologiesIds],
     ...overrides.role,
   };
+  const { monthly, ...expectationOverrides } = overrides.expectations ?? {};
   const expectationsRequest = {
     salary: VALID_EXPECTATIONS.salary,
     jobExperienceId: VALID_EXPECTATIONS.jobExperienceId,
     englishLevelId: VALID_EXPECTATIONS.englishLevelId,
     cities: VALID_EXPECTATIONS.cities.map((city) => ({ ...city })),
     employmentLocationsIds: [...VALID_EXPECTATIONS.employmentLocationsIds],
-    ...overrides.expectations,
+    ...expectationOverrides,
   };
-  const month = MONTHS.indexOf(WORK.month) + 1;
+  const startMonth = overrides.experience?.startMonth ?? WORK.month;
+  const startYear = overrides.experience?.startYear ?? WORK.year;
+
+  if (overrides.experience?.startDate && overrides.experience.startMonth === undefined) {
+    throw new Error('Pass startMonth and startYear together with experience.startDate');
+  }
+
+  const experienceOverrides = { ...(overrides.experience ?? {}) };
+
+  delete experienceOverrides.startMonth;
+  delete experienceOverrides.startYear;
   const experienceRequest = {
     title: WORK.role,
     companyName: WORK.company,
     description: WORK.description,
-    startDate: `${WORK.year}-${month}`,
+    startDate: startDateOf(startMonth, startYear),
     endDate: null,
-    ...overrides.experience,
+    ...experienceOverrides,
   };
   const bioRequest = {
     achievements: ACHIEVEMENTS,
@@ -59,8 +84,8 @@ export function buildCompleteCandidate(overrides = {}) {
         ...roleRequest,
         specializationsIds: [...roleRequest.specializationsIds],
         technologiesIds: [...roleRequest.technologiesIds],
-        roleName: ROLE.frontend,
-        skills: SKILLS.slice(0, roleRequest.technologiesIds.length),
+        roleName: roleNameOf(roleRequest.specializationsIds),
+        skills: roleRequest.technologiesIds.map(skillName),
         slug: slugOf(roleRequest.position),
       },
     },
@@ -71,10 +96,11 @@ export function buildCompleteCandidate(overrides = {}) {
         cities: expectationsRequest.cities.map((city) => ({ ...city })),
         employmentLocationsIds: [...expectationsRequest.employmentLocationsIds],
         salaryLabel: formatPreviewSalary(expectationsRequest.salary),
-        experienceLabel: EXPERIENCE,
-        englishLabel: ENGLISH_LEVEL,
-        locationLabel: `${BERLIN.cityCountryName}, ${BERLIN.cityName}`,
-        employmentLabel: 'Remotely',
+        experienceLabel: labelOf(EXPERIENCE_LABEL, expectationsRequest.jobExperienceId, 'job experience'),
+        englishLabel: labelOf(ENGLISH_LABEL, expectationsRequest.englishLevelId, 'English level'),
+        locationLabel: locationLabelOf(expectationsRequest.cities),
+        employmentLabel: employmentLabelOf(expectationsRequest.employmentLocationsIds),
+        monthly: monthly ?? true,
       },
     },
     bio: {
@@ -85,7 +111,9 @@ export function buildCompleteCandidate(overrides = {}) {
       request: experienceRequest,
       saved: {
         ...experienceRequest,
-        periodLabel: period(WORK.month, WORK.year),
+        startMonth,
+        startYear,
+        periodLabel: period(startMonth, startYear),
       },
     },
     contacts: {
@@ -100,4 +128,48 @@ export function buildCompleteCandidate(overrides = {}) {
 
 function slugOf(position) {
   return position.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+}
+
+function startDateOf(month, year) {
+  const monthNumber = MONTHS.indexOf(month) + 1;
+
+  if (!monthNumber) {
+    throw new Error(`Unknown month ${month}`);
+  }
+
+  return `${year}-${monthNumber}`;
+}
+
+function labelOf(map, id, what) {
+  if (!Object.prototype.hasOwnProperty.call(map, id)) {
+    throw new Error(`No ${what} label for id ${id}`);
+  }
+
+  return map[id];
+}
+
+function roleNameOf(ids) {
+  if (ids.length !== 1) {
+    throw new Error(`Preview role label expects one specialization, received ${ids.length}`);
+  }
+
+  return labelOf(ROLE_NAME_BY_ID, ids[0], 'role');
+}
+
+function locationLabelOf(cities) {
+  const city = cities[0];
+
+  if (!city) {
+    throw new Error('Expectations need a city to label the preview');
+  }
+
+  return `${city.cityCountryName}, ${city.cityName}`;
+}
+
+function employmentLabelOf(ids) {
+  if (ids.length !== 1) {
+    throw new Error(`No employment label for ids ${ids.join(', ')}`);
+  }
+
+  return labelOf(EMPLOYMENT_LABEL, ids[0], 'employment');
 }

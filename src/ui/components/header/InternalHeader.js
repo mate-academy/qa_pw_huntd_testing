@@ -17,23 +17,16 @@ export class InternalHeader extends AuthorizedHeader {
     this.#chatsLink = this.#navigation.getByRole('link', { name: 'Chats', exact: true });
   }
 
-  async #follow(link, name, url) {
-    await this.step(`Click ${name}`, async () => {
-      await link.click();
-      await expect(this.page).toHaveURL(url);
-    });
-  }
-
   async clickCandidatesLink() {
-    await this.#follow(this.#candidatesLink, 'Candidates', PAGES.candidates);
+    await this.followLink(this.#candidatesLink, 'Candidates', PAGES.candidates);
   }
 
   async clickJobsLink() {
-    await this.#follow(this.#jobsLink, 'Jobs', PAGES.jobs);
+    await this.followLink(this.#jobsLink, 'Jobs', PAGES.jobs);
   }
 
   async clickChatsLink() {
-    await this.#follow(this.#chatsLink, 'Chats', PAGES.chats);
+    await this.followLink(this.#chatsLink, 'Chats', PAGES.chats);
   }
 
   async assertVisible() {

@@ -1,5 +1,6 @@
 import { CandidateProfileApi } from '../CandidateProfileApi';
 import { buildCompleteCandidate } from '../../common/testData/completeCandidate';
+import { ProfileBuilder } from './ProfileBuilder';
 
 const STEPS = [
   {
@@ -48,43 +49,20 @@ const SECTIONS = STEPS.map((step) => step.name);
  * with заменяет поля шага, например { bio: { achievements } }.
  * Место работы требует профиль: его создаёт Role, Expectations или Bio.
  */
-export class CandidateProfileBuilder {
-  #user;
-  #only = null;
-  #without = new Set();
-  #overrides = {};
-
+export class CandidateProfileBuilder extends ProfileBuilder {
   constructor(user) {
-    this.#user = user;
-  }
-
-  only(sections = []) {
-    this.#only = new Set(this.#names(sections));
-    return this;
-  }
-
-  without(sections = []) {
-    for (const section of this.#names(sections)) {
-      this.#without.add(section);
-    }
-
-    return this;
-  }
-
-  with(overrides = {}) {
-    this.#overrides = overrides;
-    return this;
+    super(user, SECTIONS, 'candidate');
   }
 
   async create() {
-    const wantsExperience = this.#enabled('experience');
-    const hasProfile = STEPS.some((step) => step.profile && this.#enabled(step.name));
+    const wantsExperience = this.isEnabled('experience');
+    const hasProfile = STEPS.some((step) => step.profile && this.isEnabled(step.name));
 
     if (wantsExperience && !hasProfile) {
       throw new Error('Experience needs a profile from role, expectations, or bio');
     }
 
-    const data = buildCompleteCandidate(this.#overrides);
+    const data = buildCompleteCandidate(this.overrides());
     const saved = {
       profile: null,
       expectations: null,
@@ -93,11 +71,11 @@ export class CandidateProfileBuilder {
       contacts: null,
     };
 
-    await CandidateProfileApi.withStorage(this.#user.storageState, async (api) => {
+    await CandidateProfileApi.withStorage(this.user().storageState, async (api) => {
       let profileId = null;
 
       for (const step of STEPS) {
-        if (!this.#enabled(step.name)) {
+        if (!this.isEnabled(step.name)) {
           continue;
         }
 
@@ -113,27 +91,7 @@ export class CandidateProfileBuilder {
       }
     });
 
-    return { ...this.#user, kind: 'candidate', ...saved };
-  }
-
-  #enabled(name) {
-    if (this.#only) {
-      return this.#only.has(name);
-    }
-
-    return !this.#without.has(name);
-  }
-
-  #names(sections) {
-    const list = Array.isArray(sections) ? sections : [sections];
-
-    for (const section of list) {
-      if (!SECTIONS.includes(section)) {
-        throw new Error(`Unknown candidate section: ${section}`);
-      }
-    }
-
-    return list;
+    return { ...this.user(), kind: 'candidate', ...saved };
   }
 }
 

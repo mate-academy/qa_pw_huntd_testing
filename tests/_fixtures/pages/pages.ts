@@ -22,6 +22,7 @@ import { PerfectCandidatePage } from '../../../src/ui/pages/profile/PerfectCandi
 import { RecruiterPreviewPage } from '../../../src/ui/pages/profile/RecruiterPreviewPage';
 import { DevelopersPage } from '../../../src/ui/pages/developers/DevelopersPage';
 import { CandidatesPage } from '../../../src/ui/pages/candidates/CandidatesPage';
+import { AccountSettingsPage } from '../../../src/ui/pages/settings/AccountSettingsPage';
 
 export const test = base.extend<{
   signUpPage: SignUpPage,
@@ -41,6 +42,7 @@ export const test = base.extend<{
   recruiterPreviewPage: RecruiterPreviewPage,
   developersPage: DevelopersPage,
   candidatesPage: CandidatesPage,
+  accountSettingsPage: AccountSettingsPage,
 }>({
   /** Страница регистрации /sign-up. */
   signUpPage: async ({ page }, use) => {
@@ -109,5 +111,9 @@ export const test = base.extend<{
   /** Список /candidates. Гостю фильтр закрыт. */
   candidatesPage: async ({ page }, use) => {
     await use(new CandidatesPage(page));
+  },
+  /** Настройки аккаунта /settings/social-profiles. Без cookie открывается sign-in. */
+  accountSettingsPage: async ({ page }, use) => {
+    await use(new AccountSettingsPage(page));
   },
 });

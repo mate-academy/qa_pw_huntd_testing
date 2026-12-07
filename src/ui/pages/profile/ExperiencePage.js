@@ -1,25 +1,13 @@
-import { BasePage } from '../BasePage';
-import { MinimalHeader } from '../../components/header/MinimalHeader';
-import { HEADER_ROLE } from '../../components/header/AuthorizedHeader';
+import { CandidateStepPage, CANDIDATE_STEP_NOTE } from './CandidateStepPage';
 import { ExperienceForm } from '../../components/profile/ExperienceForm';
 import { PAGES } from '../../constants/pageRoutes';
 import { expect } from '@playwright/test';
 
-export class ExperiencePage extends BasePage {
-  #title;
-  #intro;
-  #activeStep;
-
+export class ExperiencePage extends CandidateStepPage {
   constructor(page, userId) {
-    super(page, userId);
+    super(page, userId, { url: PAGES.candidateExperience, note: CANDIDATE_STEP_NOTE });
 
-    this._url = PAGES.candidateExperience;
-    this.header = new MinimalHeader(page, userId, HEADER_ROLE.candidate);
     this.form = new ExperienceForm(page, userId);
-
-    this.#title = page.getByRole('heading', { name: 'Profile information', level: 1 });
-    this.#intro = page.getByText('Hiring managers filter engineers based on this information');
-    this.#activeStep = page.locator('[class*=Stepper_circleName][class*=is-active]');
   }
 
   async assertContinuedToBio() {
@@ -28,17 +16,9 @@ export class ExperiencePage extends BasePage {
     });
   }
 
-  async assertRedirectedToSignIn() {
-    await this.step('Assert guest is sent to sign in', async () => {
-      await expect(this.page).toHaveURL(/\/sign-in\?redirectUrl=%252Fprofile%252Fcandidate$/);
-    });
-  }
-
   async assertVisible() {
     await this.step('Assert experience page is visible', async () => {
-      await expect(this.#title).toBeVisible();
-      await expect(this.#intro).toBeVisible();
-      await expect(this.#activeStep).toHaveText('Experience');
+      await this.expectStep('Experience');
       await this.form.assertChoices();
     });
   }

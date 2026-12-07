@@ -14,11 +14,13 @@ export class CandidateSearchForm extends BaseComponent {
   #experience;
   #english;
   #locations;
+  #form;
 
   constructor(page, userId) {
     super(page, userId);
 
-    const form = page.locator('form:visible');
+    this.#form = page.locator('form:visible');
+    const form = this.#form;
 
     this.#roles = new SelectField(page, userId, 'specializations', form);
     this.#technologies = new SelectField(page, userId, 'technologies', form);
@@ -153,7 +155,7 @@ export class CandidateSearchForm extends BaseComponent {
    */
   async assertEmpty() {
     await this.step('Assert the candidate filter is empty', async () => {
-      const form = this.page.locator('form:visible');
+      const form = this.#form;
 
       await expect(this.#roles.tags()).toHaveCount(0);
       await expect(this.#technologies.tags()).toHaveCount(0);

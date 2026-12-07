@@ -1,4 +1,5 @@
 import { BaseComponent } from '../BaseComponent';
+import { graphqlBody } from '../../../api/constants/queries/graphqlRequest';
 import { expect } from '@playwright/test';
 
 /**
@@ -29,6 +30,10 @@ export class SelectField extends BaseComponent {
 
   get menu() {
     return this.#menu;
+  }
+
+  #option(name) {
+    return this.options().getByText(name, { exact: true });
   }
 
   tags() {
@@ -76,21 +81,14 @@ export class SelectField extends BaseComponent {
   }
 
   async choose(name) {
-    await this.options().getByText(name, { exact: true }).click({ timeout: 5000 });
+    await this.#option(name).click({ timeout: 5000 });
   }
 
   async searchTechnologies(query) {
     const response = this.page.waitForResponse((res) => {
-      if (!res.url().includes('/graphql')) {
-        return false;
-      }
+      const body = graphqlBody(res.request());
 
-      try {
-        const body = JSON.parse(res.request().postData() || '');
-        return body.operationName === 'technologies' && body.variables?.query === query;
-      } catch {
-        return false;
-      }
+      return body?.operationName === 'technologies' && body.variables?.query === query;
     });
 
     await this.#input.fill(query);
@@ -152,11 +150,11 @@ export class SelectField extends BaseComponent {
   }
 
   async assertOption(name) {
-    await expect(this.options().getByText(name, { exact: true })).toBeVisible();
+    await expect(this.#option(name)).toBeVisible();
   }
 
   async assertOptionHidden(name) {
-    await expect(this.options().getByText(name, { exact: true })).toHaveCount(0);
+    await expect(this.#option(name)).toHaveCount(0);
   }
 
   async assertTags(names) {

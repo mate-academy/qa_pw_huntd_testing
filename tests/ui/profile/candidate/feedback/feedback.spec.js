@@ -56,9 +56,9 @@ test.describe('with draft', () => {
   test('Chosen score and comment are sent', mark(LABEL.normalPositive), async ({ session }) => {
     const feedback = session.at(FeedbackPage);
 
-    await sendFeedback(feedback, { score: SCORE, comment: COMMENT });
+    const sent = await sendFeedback(feedback, { score: SCORE, comment: COMMENT });
 
-    await feedback.form.assertSent({ score: SCORE, comment: COMMENT });
+    await feedback.form.assertSent(sent, { score: SCORE, comment: COMMENT });
   });
 
   test('Sending feedback opens the candidate preview', mark(LABEL.normalPositive), async ({ session }) => {

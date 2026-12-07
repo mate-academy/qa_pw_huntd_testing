@@ -2,8 +2,8 @@ import { LABEL, mark, test } from '../../../_fixtures/index';
 import { PerfectCandidatePage } from '../../../../src/ui/pages/profile/PerfectCandidatePage';
 import { ROLES, ROLE, SKILLS } from '../../../../src/common/testData/candidateProfile';
 import {
-  ENGLISH_LEVELS,
-  EXPERIENCES,
+  FILTER_ENGLISH_LEVELS,
+  FILTER_EXPERIENCES,
   SALARY_RANGE,
 } from '../../../../src/common/testData/perfectCandidate';
 
@@ -53,16 +53,16 @@ test('Opening job experience lists every option', mark(LABEL.normalPositive), as
   await perfect.open();
   await perfect.form.openExperience();
 
-  await perfect.form.assertExperienceOptions(EXPERIENCES);
+  await perfect.form.assertExperienceOptions(FILTER_EXPERIENCES);
 });
 
 test('Job experience can be selected', mark(LABEL.normalPositive), async ({ session }) => {
   const perfect = session.at(PerfectCandidatePage);
 
   await perfect.open();
-  await perfect.form.selectExperience(EXPERIENCES[1]);
+  await perfect.form.selectExperience(FILTER_EXPERIENCES[1]);
 
-  await perfect.form.assertExperience(EXPERIENCES[1]);
+  await perfect.form.assertExperience(FILTER_EXPERIENCES[1]);
 });
 
 test('Opening English lists every level', mark(LABEL.normalPositive), async ({ session }) => {
@@ -71,16 +71,16 @@ test('Opening English lists every level', mark(LABEL.normalPositive), async ({ s
   await perfect.open();
   await perfect.form.openEnglish();
 
-  await perfect.form.assertEnglishOptions(ENGLISH_LEVELS);
+  await perfect.form.assertEnglishOptions(FILTER_ENGLISH_LEVELS);
 });
 
 test('English level can be selected', mark(LABEL.normalPositive), async ({ session }) => {
   const perfect = session.at(PerfectCandidatePage);
 
   await perfect.open();
-  await perfect.form.selectEnglish(ENGLISH_LEVELS[3]);
+  await perfect.form.selectEnglish(FILTER_ENGLISH_LEVELS[3]);
 
-  await perfect.form.assertEnglish(ENGLISH_LEVELS[3]);
+  await perfect.form.assertEnglish(FILTER_ENGLISH_LEVELS[3]);
 });
 
 test('Monthly salary shows the monthly range', mark(LABEL.normalPositive), async ({ session }) => {

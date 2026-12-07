@@ -1,8 +1,9 @@
 import { BaseComponent } from '../BaseComponent';
 import { expect } from '@playwright/test';
+import { graphqlBody } from '../../../api/constants/queries/graphqlRequest';
+import { MESSAGE_PLACEHOLDER } from '../../../common/testData/chat';
 
 const NO_MESSAGES = 'No messages yet';
-const MESSAGE_PLACEHOLDER = 'Type a message ...';
 
 /**
  * Вкладка списка чатов: All или Archive.
@@ -117,8 +118,7 @@ export class ChatListTab extends BaseComponent {
     await conversation.locator('[title="Actions"]').click();
     await Promise.all([
       this.page.waitForResponse((response) => {
-        return response.url().includes('/graphql')
-          && (response.request().postData() || '').includes(mutation);
+        return Boolean(graphqlBody(response.request())?.query?.includes(mutation));
       }),
       conversation.getByRole('button', { name: action, exact: true }).click(),
     ]);

@@ -16,6 +16,11 @@ const EDIT_PROFILE_URL = {
   [HEADER_ROLE.recruiter]: PAGES.recruiterEditProfile,
 };
 
+const PREVIEW_URL = {
+  [HEADER_ROLE.candidate]: PAGES.candidatePreview,
+  [HEADER_ROLE.recruiter]: PAGES.recruiterPreview,
+};
+
 export class AuthorizedHeader extends BaseHeader {
   #role;
   #profileButton;
@@ -27,6 +32,10 @@ export class AuthorizedHeader extends BaseHeader {
   #editLink;
   #hiringLink;
   #settingsLink;
+  #draft;
+  #inReview;
+  #inactive;
+  #signInLink;
 
   constructor(page, userId, role = HEADER_ROLE.candidate) {
     super(page, userId);
@@ -45,6 +54,10 @@ export class AuthorizedHeader extends BaseHeader {
     this.#editLink = this.root.getByRole('link', { name: 'Edit profile', exact: true });
     this.#hiringLink = this.root.getByRole('link', { name: 'Hiring management', exact: true });
     this.#settingsLink = this.root.getByRole('link', { name: 'Account settings', exact: true });
+    this.#draft = this.root.getByText('Draft', { exact: true });
+    this.#inReview = this.root.getByText('In review', { exact: true });
+    this.#inactive = this.root.getByText('Inactive', { exact: true });
+    this.#signInLink = this.root.getByRole('link', { name: /^sign in$/i });
   }
 
   async #openMenu() {
@@ -65,37 +78,37 @@ export class AuthorizedHeader extends BaseHeader {
 
   async assertDraft() {
     await this.step('Assert profile status is draft', async () => {
-      await expect(this.root.getByText('Draft', { exact: true })).toBeVisible();
+      await expect(this.#draft).toBeVisible();
     });
   }
 
   async assertNoDraft() {
     await this.step('Assert profile status is not draft', async () => {
-      await expect(this.root.getByText('Draft', { exact: true })).toBeHidden();
+      await expect(this.#draft).toBeHidden();
     });
   }
 
   async assertInReview() {
     await this.step('Assert profile status is in review', async () => {
-      await expect(this.root.getByText('In review', { exact: true })).toBeVisible();
+      await expect(this.#inReview).toBeVisible();
     });
   }
 
   async assertNoInReview() {
     await this.step('Assert profile status is not in review', async () => {
-      await expect(this.root.getByText('In review', { exact: true })).toBeHidden();
+      await expect(this.#inReview).toBeHidden();
     });
   }
 
   async assertInactive() {
     await this.step('Assert profile status is inactive', async () => {
-      await expect(this.root.getByText('Inactive', { exact: true })).toBeVisible();
+      await expect(this.#inactive).toBeVisible();
     });
   }
 
   async assertNoInactive() {
     await this.step('Assert profile status is not inactive', async () => {
-      await expect(this.root.getByText('Inactive', { exact: true })).toBeHidden();
+      await expect(this.#inactive).toBeHidden();
     });
   }
 
@@ -115,7 +128,7 @@ export class AuthorizedHeader extends BaseHeader {
     await this.step('Assert profile and avatar are visible', async () => {
       await expect(this.#profileButton).toBeVisible();
       await expect(this.#avatar).toBeVisible();
-      await expect(this.root.getByRole('link', { name: /^sign in$/i })).toBeHidden();
+      await expect(this.#signInLink).toBeHidden();
       await expect(this.root.getByRole('link', { name: /sign up/i })).toBeHidden();
     });
   }
@@ -129,7 +142,7 @@ export class AuthorizedHeader extends BaseHeader {
   }
 
   async clickPreviewProfile() {
-    await this.#followMenuLink('Preview profile', PAGES.recruiterPreview);
+    await this.#followMenuLink('Preview profile', PREVIEW_URL[this.#role]);
   }
 
   async clickHiringManagement() {
@@ -168,7 +181,7 @@ export class AuthorizedHeader extends BaseHeader {
     await this.step('Sign out', async () => {
       await this.#openMenu();
       await this.#signOutButton.click();
-      await expect(this.root.getByRole('link', { name: /^sign in$/i })).toBeVisible();
+      await expect(this.#signInLink).toBeVisible();
     });
   }
 }

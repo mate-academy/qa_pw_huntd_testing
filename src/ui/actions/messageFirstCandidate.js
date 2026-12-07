@@ -24,9 +24,10 @@ export async function messageCandidates(session, message, count) {
     names.push(await candidates.nameOfChat(index));
   }
 
-  for (let index = 0; index < count; index += 1) {
+  for (const name of names) {
     await candidates.openFirstChat();
     await candidates.connection.send(message);
+    await candidates.assertStartChatGone(name);
   }
 
   return names;

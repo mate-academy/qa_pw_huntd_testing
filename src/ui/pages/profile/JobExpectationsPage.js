@@ -1,25 +1,15 @@
-import { BasePage } from '../BasePage';
-import { MinimalHeader } from '../../components/header/MinimalHeader';
-import { HEADER_ROLE } from '../../components/header/AuthorizedHeader';
+import { CandidateStepPage } from './CandidateStepPage';
 import { JobExpectationsForm } from '../../components/profile/JobExpectationsForm';
 import { PAGES } from '../../constants/pageRoutes';
 import { expect } from '@playwright/test';
 
-export class JobExpectationsPage extends BasePage {
-  #title;
-  #note;
-  #activeStep;
+const FULL_TIME_NOTE = 'Huntd specializes only on Full-time jobs';
 
+export class JobExpectationsPage extends CandidateStepPage {
   constructor(page, userId) {
-    super(page, userId);
+    super(page, userId, { url: PAGES.candidateJobExpectations, note: FULL_TIME_NOTE });
 
-    this._url = PAGES.candidateJobExpectations;
-    this.header = new MinimalHeader(page, userId, HEADER_ROLE.candidate);
     this.form = new JobExpectationsForm(page, userId);
-
-    this.#title = page.getByRole('heading', { name: 'Profile information', level: 1 });
-    this.#note = page.getByText('Huntd specializes only on Full-time jobs');
-    this.#activeStep = page.locator('[class*=Stepper_circleName][class*=is-active]');
   }
 
   async assertContinuedToExperiencePage() {
@@ -28,17 +18,9 @@ export class JobExpectationsPage extends BasePage {
     });
   }
 
-  async assertRedirectedToSignIn() {
-    await this.step('Assert guest is sent to sign in', async () => {
-      await expect(this.page).toHaveURL(/\/sign-in\?redirectUrl=%252Fprofile%252Fcandidate$/);
-    });
-  }
-
   async assertVisible() {
     await this.step('Assert job expectations page is visible', async () => {
-      await expect(this.#title).toBeVisible();
-      await expect(this.#note).toBeVisible();
-      await expect(this.#activeStep).toHaveText('Expectations');
+      await this.expectStep('Expectations');
       await this.form.assertVisible();
     });
   }

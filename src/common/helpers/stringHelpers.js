@@ -6,7 +6,7 @@ export function capitalize(str) {
 }
 
 export function camelCaseToPhrase(str) {
-  return str.replace(/([A-Z])/g, ' $1');
+  return str.replace(/([A-Z])/g, ' $1').trim();
 }
 
 export function jsonStringifyPretty(value) {

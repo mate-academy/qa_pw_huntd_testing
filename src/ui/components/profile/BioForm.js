@@ -1,6 +1,7 @@
 import { BaseComponent } from '../BaseComponent';
 import { expect } from '@playwright/test';
 import { ERROR } from '../../../common/testData/candidateBio';
+import { field, fieldError } from '../formField';
 
 const ACHIEVEMENTS_PLACEHOLDER = 'What were the key results that you helped your product to achieve? How did you contribute to these key results?';
 const EXPECTATIONS_PLACEHOLDER = 'What do you expect from your next job? Anything you want to avoid there?';
@@ -17,19 +18,11 @@ export class BioForm extends BaseComponent {
     this.#achievementsInput = page.locator('#achievements');
     this.#expectationsInput = page.locator('#workExpectations');
     this.#saveButton = page.getByRole('button', { name: /save and continue/i });
-    this.#achievementsRequired = this.#fieldError('achievements', ERROR.achievements);
+    this.#achievementsRequired = fieldError(page, 'achievements', ERROR.achievements);
   }
 
   #field(inputId) {
-    return this.page.locator(`[for="${inputId}"]`).locator('..');
-  }
-
-  #fieldError(inputId, text) {
-    const escaped = text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-    return this.#field(inputId)
-      .locator('[class*=FormField_metaBlock]')
-      .filter({ hasText: new RegExp(`^${escaped}$`) });
+    return field(this.page, inputId);
   }
 
   async fillAchievements(achievements) {
@@ -80,6 +73,10 @@ export class BioForm extends BaseComponent {
       await expect(this.#expectationsInput).toHaveValue('');
       await expect(this.#expectationsInput).toHaveAttribute('placeholder', EXPECTATIONS_PLACEHOLDER);
       await expect(this.page.getByRole('button', { name: 'Example', exact: true })).toHaveCount(2);
+      await expect(this.page.getByText('Those who fill in good achievements are contacted 5x more often')).toBeVisible();
+      await expect(this.page.getByRole('link', { name: 'Frontend Engineer' })).toBeVisible();
+      await expect(this.page.getByRole('link', { name: 'Mobile Engineer' })).toBeVisible();
+      await expect(this.page.getByRole('link', { name: 'Backend Engineer' })).toBeVisible();
       await expect(this.#saveButton).toBeVisible();
     });
   }

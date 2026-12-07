@@ -1,5 +1,6 @@
 import { BaseComponent } from '../BaseComponent';
 import { expect } from '@playwright/test';
+import { fieldError } from '../formField';
 
 export class CompanyDetailsForm extends BaseComponent {
   #roleInput;
@@ -16,20 +17,10 @@ export class CompanyDetailsForm extends BaseComponent {
     this.#roleInput = page.getByRole('textbox', { name: 'My role' });
     this.#companyInput = page.getByRole('textbox', { name: 'Company', exact: true });
     this.#saveButton = page.getByRole('button', { name: /save and continue/i });
-    this.#roleRequiredError = this.#fieldError('position', 'Role is required');
-    this.#companyRequiredError = this.#fieldError('companyName', 'Company is required');
-    this.#roleEmptyError = this.#fieldError('position', "This field can't be empty");
-    this.#companyEmptyError = this.#fieldError('companyName', "This field can't be empty");
-  }
-
-  #fieldError(inputId, text) {
-    const escaped = text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-    return this.page
-      .locator(`[for="${inputId}"]`)
-      .locator('..')
-      .locator('[class*=FormField_metaBlock]')
-      .filter({ hasText: new RegExp(`^${escaped}$`) });
+    this.#roleRequiredError = fieldError(page, 'position', 'Role is required');
+    this.#companyRequiredError = fieldError(page, 'companyName', 'Company is required');
+    this.#roleEmptyError = fieldError(page, 'position', "This field can't be empty");
+    this.#companyEmptyError = fieldError(page, 'companyName', "This field can't be empty");
   }
 
   async fillRole(role) {

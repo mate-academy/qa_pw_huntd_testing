@@ -1,6 +1,6 @@
 import { expect, testStep } from '../common/helpers/pw';
 import { GraphqlClient } from './GraphqlClient';
-import { SUCCESS_CODE } from './constants/responceCodes';
+import { SUCCESS_CODE } from './constants/responseCodes';
 import { withStorage as openStorage } from './withStorage';
 
 const SESSION_COOKIE = 'x-token';
@@ -58,5 +58,11 @@ export class BaseApi {
   assertRejected(body, operation, validation) {
     expect(this.payloadOf(body, operation)).toBeNull();
     expect(this.validationOf(body)).toEqual(validation);
+  }
+
+  assertForbidden(body, operation) {
+    expect(this.payloadOf(body, operation)).toBeNull();
+    expect(body.errors?.[0]?.message).toBe('login_not_authorized');
+    expect(body.errors?.[0]?.extensions?.code).toBe('FORBIDDEN');
   }
 }

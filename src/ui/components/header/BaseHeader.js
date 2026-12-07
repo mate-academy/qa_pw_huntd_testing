@@ -14,6 +14,13 @@ export class BaseHeader extends BaseComponent {
     this.#logoLink = this.root.getByRole('link', { name: 'Huntd' });
   }
 
+  async followLink(link, name, url) {
+    await this.step(`Click ${name}`, async () => {
+      await link.click();
+      await expect(this.page).toHaveURL(url);
+    });
+  }
+
   async clickLogo() {
     await this.step('Click logo', async () => {
       await this.#logoLink.click();

@@ -1,7 +1,7 @@
 import { expect } from '../common/helpers/pw';
 import { BaseApi } from './BaseApi';
 import { UPDATE_PROFILE_INFORMATION, LATEST_CANDIDATE_PROFILE, UPDATE_CANDIDATE_PROFILE, UPDATE_BIO, CREATE_WORK_PLACE, SEND_CANDIDATE_PROFILE_TO_REVIEW, DEACTIVATE_CANDIDATE_PROFILES } from './constants/queries/candidateProfileQueries';
-import { UPDATE_CONTACTS } from './constants/queries/profileContactsQueries';
+import { assertProfileContactsSaved, updateProfileContacts } from './profileContacts';
 
 
 export class CandidateProfileApi extends BaseApi {
@@ -30,9 +30,7 @@ export class CandidateProfileApi extends BaseApi {
   }
 
   async updateContacts(variables = {}) {
-    return await this.step('Update profile contacts', async () => {
-      return await this.graphql(UPDATE_CONTACTS, variables);
-    });
+    return updateProfileContacts(this, variables);
   }
 
   async latest() {
@@ -112,15 +110,8 @@ export class CandidateProfileApi extends BaseApi {
     expect(place.id).toEqual(expect.any(Number));
   }
 
-  assertContactsSaved({ status, body }, { firstName, lastName, linkedinUrl }) {
-    this.assertSucceeded(status, body);
-    const user = this.payloadOf(body, 'updateProfileContacts');
-    expect(user.firstName).toBe(firstName);
-    expect(user.lastName).toBe(lastName);
-
-    if (linkedinUrl !== undefined) {
-      expect(user.linkedinUrl).toBe(linkedinUrl);
-    }
+  assertContactsSaved(result, expected) {
+    assertProfileContactsSaved(this, result, expected);
   }
 
   assertNotInteger(body) {
@@ -146,8 +137,6 @@ export class CandidateProfileApi extends BaseApi {
   }
 
   assertForbidden(body) {
-    expect(this.payloadOf(body, 'updateCandidateProfile')).toBeNull();
-    expect(body.errors?.[0]?.message).toBe('login_not_authorized');
-    expect(body.errors?.[0]?.extensions?.code).toBe('FORBIDDEN');
+    super.assertForbidden(body, 'updateCandidateProfile');
   }
 }

@@ -1,6 +1,7 @@
 import { BaseComponent } from '../BaseComponent';
 import { expect } from '@playwright/test';
 import { ERROR } from '../../../common/testData/candidateContacts';
+import { fieldError } from '../formField';
 
 export class ContactsForm extends BaseComponent {
   #walletInput;
@@ -12,6 +13,8 @@ export class ContactsForm extends BaseComponent {
   #firstNameRequired;
   #lastNameRequired;
   #linkedinInvalid;
+  #usualAvatar;
+  #activateButton;
 
   constructor(page, userId) {
     super(page, userId);
@@ -22,21 +25,11 @@ export class ContactsForm extends BaseComponent {
     this.#linkedinInput = page.locator('#linkedinUrl');
     this.#avatarInput = page.locator('#avatar');
     this.#saveButton = page.getByRole('button', { name: /save and continue|activate profile/i });
-    this.#firstNameRequired = this.#fieldError('firstName', ERROR.firstName);
-    this.#lastNameRequired = this.#fieldError('lastName', ERROR.lastName);
-    this.#linkedinInvalid = this.#fieldError('linkedinUrl', ERROR.linkedin);
-  }
-
-  #field(inputId) {
-    return this.page.locator(`[for="${inputId}"]`).locator('..');
-  }
-
-  #fieldError(inputId, text) {
-    const escaped = text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-    return this.#field(inputId)
-      .locator('[class*=FormField_metaBlock]')
-      .filter({ hasText: new RegExp(`^${escaped}$`) });
+    this.#firstNameRequired = fieldError(page, 'firstName', ERROR.firstName);
+    this.#lastNameRequired = fieldError(page, 'lastName', ERROR.lastName);
+    this.#linkedinInvalid = fieldError(page, 'linkedinUrl', ERROR.linkedin);
+    this.#usualAvatar = page.getByRole('button', { name: 'Usual avatar', exact: true });
+    this.#activateButton = page.getByRole('button', { name: /activate profile/i });
   }
 
   async fillFirstName(name) {
@@ -59,7 +52,7 @@ export class ContactsForm extends BaseComponent {
 
   async chooseUsualAvatar() {
     await this.step('Choose usual avatar', async () => {
-      await this.page.getByRole('button', { name: 'Usual avatar', exact: true }).click();
+      await this.#usualAvatar.click();
       await expect(this.#avatarInput).toBeAttached();
     });
   }
@@ -128,21 +121,21 @@ export class ContactsForm extends BaseComponent {
       await expect(this.#lastNameInput).toHaveValue('');
       await expect(this.#linkedinInput).toHaveAttribute('placeholder', 'https://www.linkedin.com/in/name/');
       await expect(this.page.getByRole('button', { name: /save and continue/i })).toBeVisible();
-      await expect(this.page.getByRole('button', { name: /activate profile/i })).toHaveCount(0);
+      await expect(this.#activateButton).toHaveCount(0);
     });
   }
 
   async assertWithDraft() {
     await this.step('Assert contacts form in draft', async () => {
       await expect(this.page.getByRole('button', { name: 'NFT avatar', exact: true })).toBeVisible();
-      await expect(this.page.getByRole('button', { name: 'Usual avatar', exact: true })).toBeVisible();
+      await expect(this.#usualAvatar).toBeVisible();
       await expect(this.page.getByRole('button', { name: /choose nft avatar/i })).toBeVisible();
       await expect(this.#firstNameInput).toHaveValue('');
       await expect(this.#lastNameInput).toHaveValue('');
       await expect(this.page.locator('#cv')).toBeAttached();
       await expect(this.page.locator('#behanceUrl')).toBeVisible();
       await expect(this.page.locator('#githubUrl')).toBeVisible();
-      await expect(this.page.getByRole('button', { name: /activate profile/i })).toBeVisible();
+      await expect(this.#activateButton).toBeVisible();
       await expect(this.page.getByRole('button', { name: 'Preview profile', exact: true })).toBeVisible();
     });
   }

@@ -3,5 +3,5 @@ export async function sendFeedback(feedback, { score, comment }) {
   await feedback.open();
   await feedback.form.selectScore(score);
   await feedback.form.fillComment(comment);
-  await feedback.form.send();
+  return feedback.form.send();
 }

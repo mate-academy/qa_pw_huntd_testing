@@ -4,8 +4,8 @@ import { HEADER_ROLE } from '../../components/header/AuthorizedHeader';
 import { ChatListTab } from '../../components/chats/ChatListTab';
 import { PAGES } from '../../constants/pageRoutes';
 import { expect } from '@playwright/test';
-
-const MESSAGE_PLACEHOLDER = 'Type a message ...';
+import { graphqlBody } from '../../../api/constants/queries/graphqlRequest';
+import { MESSAGE_PLACEHOLDER } from '../../../common/testData/chat';
 
 const STATUS = {
   hire: {
@@ -92,18 +92,19 @@ export class ChatsPage extends BasePage {
 
   async #reportStatus({ action, title, body }) {
     await this.step(action, async () => {
+      const heading = this.page.getByRole('heading', { name: title });
+
       await this.page.getByText('Status', { exact: true }).click();
       await this.page.getByRole('button', { name: action, exact: true }).click();
-      await expect(this.page.getByRole('heading', { name: title })).toBeVisible();
+      await expect(heading).toBeVisible();
       await expect(this.page.getByText(body, { exact: true })).toBeVisible();
       await Promise.all([
         this.page.waitForResponse((response) => {
-          return response.url().includes('/graphql')
-            && (response.request().postData() || '').includes('reportOfferStatus');
+          return Boolean(graphqlBody(response.request())?.query?.includes('reportOfferStatus'));
         }),
         this.page.getByRole('button', { name: 'Confirm', exact: true }).click(),
       ]);
-      await expect(this.page.getByRole('heading', { name: title })).toBeHidden();
+      await expect(heading).toBeHidden();
     });
   }
 

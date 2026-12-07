@@ -1,11 +1,11 @@
-export const EXPERIENCES = [
+export const FILTER_EXPERIENCES = [
   'Less than 1 year',
   '1+ years',
   '3+ years',
   '5+ years',
 ];
 
-export const ENGLISH_LEVELS = [
+export const FILTER_ENGLISH_LEVELS = [
   'Elementary +',
   'Pre intermediate +',
   'Intermediate +',

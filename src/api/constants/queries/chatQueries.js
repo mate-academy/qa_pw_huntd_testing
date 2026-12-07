@@ -1,4 +1,4 @@
-import { API } from '../apiRoutes';
+import { graphqlBody } from './graphqlRequest';
 
 export const USER_MESSAGE_TEMPLATES = `
   query UserMessageTemplates($messageType: PrimaryProfile!) {
@@ -13,15 +13,5 @@ export const USER_MESSAGE_TEMPLATES = `
 `;
 
 export function isBulkGreetingRequest(request) {
-  if (request.url() !== API.graphql) {
-    return false;
-  }
-
-  try {
-    const body = JSON.parse(request.postData() || '');
-
-    return body.query?.includes('bulkSendMessage(');
-  } catch {
-    return false;
-  }
+  return Boolean(graphqlBody(request)?.query?.includes('bulkSendMessage('));
 }

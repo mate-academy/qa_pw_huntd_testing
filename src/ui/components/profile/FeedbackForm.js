@@ -1,13 +1,13 @@
 import { BaseComponent } from '../BaseComponent';
 import { expect } from '@playwright/test';
 import { DEFAULT_SCORE } from '../../../common/testData/candidateFeedback';
+import { queryIncludes } from '../../../api/constants/queries/graphqlRequest';
 
 export class FeedbackForm extends BaseComponent {
   #slider;
   #scale;
   #comment;
   #sendButton;
-  #sent;
 
   constructor(page, userId) {
     super(page, userId);
@@ -32,20 +32,18 @@ export class FeedbackForm extends BaseComponent {
   }
 
   async send() {
-    await this.step('Send feedback', async () => {
-      const pending = this.page.waitForRequest((request) => {
-        const data = request.postData() || '';
-        return request.method() === 'POST' && data.includes('sendFeedback');
-      });
+    return await this.step('Send feedback', async () => {
+      const pending = this.page.waitForRequest(queryIncludes('sendFeedback'));
 
       await this.#sendButton.click();
-      this.#sent = JSON.parse((await pending).postData()).variables;
+
+      return JSON.parse((await pending).postData()).variables;
     });
   }
 
-  async assertSent({ score, comment }) {
+  async assertSent(sent, { score, comment }) {
     await this.step(`Assert feedback sent score ${score}`, async () => {
-      expect(this.#sent).toEqual({
+      expect(sent).toEqual({
         title: `[Score: ${score}] Sign Up flow feedback`,
         body: comment,
       });

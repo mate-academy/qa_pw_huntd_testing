@@ -3,12 +3,24 @@ import { expect } from '@playwright/test';
 
 /** Общая плашка публикации на превью кандидата и рекрутера. */
 export class PublicationStatus extends BaseComponent {
+  #notPublished;
+
+  constructor(page, userId) {
+    super(page, userId);
+
+    this.#notPublished = page.getByText('Not published', { exact: true });
+  }
+
   async assertUnpublished() {
-    await expect(this.page.getByText('Not published', { exact: true })).toBeVisible();
+    await this.step('Assert profile is not published', async () => {
+      await expect(this.#notPublished).toBeVisible();
+    });
   }
 
   async assertActive() {
-    await expect(this.page.getByText('Active', { exact: true })).toBeVisible();
-    await expect(this.page.getByText('Not published', { exact: true })).toBeHidden();
+    await this.step('Assert profile is active', async () => {
+      await expect(this.page.getByText('Active', { exact: true })).toBeVisible();
+      await expect(this.#notPublished).toBeHidden();
+    });
   }
 }

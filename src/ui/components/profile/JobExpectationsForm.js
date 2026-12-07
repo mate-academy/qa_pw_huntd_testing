@@ -2,6 +2,7 @@ import { BaseComponent } from '../BaseComponent';
 import { SelectField } from './SelectField';
 import { SalaryPeriod } from './SalaryPeriod';
 import { expect } from '@playwright/test';
+import { field, fieldError } from '../formField';
 
 const SALARY_REQUIRED = 'Salary is required';
 const EXPERIENCE_REQUIRED = 'Job experience is required';
@@ -25,6 +26,8 @@ export class JobExpectationsForm extends BaseComponent {
   #englishRequired;
   #locationRequired;
   #employmentError;
+  #profileTitle;
+  #officesInput;
 
   constructor(page, userId) {
     super(page, userId);
@@ -43,18 +46,16 @@ export class JobExpectationsForm extends BaseComponent {
       .locator('[class*=FormField_label]', { hasText: 'Employment options' })
       .locator('..')
       .locator('[class*=FormField_metaBlock]');
+    this.#profileTitle = page.getByRole('heading', { name: 'Profile information', level: 1 });
+    this.#officesInput = page.locator('#cities-data');
   }
 
   #field(inputId) {
-    return this.page.locator(`[for="${inputId}"]`).locator('..');
+    return field(this.page, inputId);
   }
 
   #fieldError(inputId, text) {
-    const escaped = text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-    return this.#field(inputId)
-      .locator('[class*=FormField_metaBlock]')
-      .filter({ hasText: new RegExp(`^${escaped}$`) });
+    return fieldError(this.page, inputId, text);
   }
 
   #salaryMeta() {
@@ -211,7 +212,8 @@ export class JobExpectationsForm extends BaseComponent {
 
   async #toggleEmployment(value) {
     const input = this.#employment(value);
-    await this.page.getByRole('heading', { name: 'Profile information', level: 1 }).waitFor();
+    // Первый клик иногда съедает гидратация. Повторный — только если галочка не изменилась.
+    await this.#profileTitle.waitFor();
     const before = await input.isChecked();
     await input.evaluate((el) => el.click());
 
@@ -244,7 +246,7 @@ export class JobExpectationsForm extends BaseComponent {
   async dismissEntry() {
     await this.step('Leave the field without choosing an option', async () => {
       await this.page.keyboard.press('Escape');
-      await this.page.getByRole('heading', { name: 'Profile information', level: 1 }).click();
+      await this.#profileTitle.click();
     });
   }
 
@@ -321,7 +323,7 @@ export class JobExpectationsForm extends BaseComponent {
   async assertOfficesEmpty() {
     await this.step('Assert office cities stay on any city', async () => {
       await expect(this.#field('cities-data').locator('.select__placeholder')).toHaveText('Any city');
-      await expect(this.page.locator('#cities-data')).toHaveValue('');
+      await expect(this.#officesInput).toHaveValue('');
     });
   }
 
@@ -358,7 +360,7 @@ export class JobExpectationsForm extends BaseComponent {
 
   async assertOfficesHidden() {
     await this.step('Assert desired offices locations are hidden', async () => {
-      await expect(this.page.locator('#cities-data')).toBeHidden();
+      await expect(this.#officesInput).toBeHidden();
     });
   }
 

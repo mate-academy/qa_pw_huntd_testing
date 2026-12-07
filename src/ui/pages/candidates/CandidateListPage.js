@@ -5,6 +5,15 @@ import { expect } from '@playwright/test';
 
 // Апостроф в тексте сайта — типографский.
 const SIGN_UP_WALL = 'Oops! Seems you haven’t signed up';
+const CARD = 'xpath=ancestor::*[@role="button"][1]';
+
+function chatButton(root) {
+  return root.getByRole('button', { name: 'Start chat', exact: true });
+}
+
+function candidateName(root) {
+  return root.getByRole('heading', { level: 2 });
+}
 
 /**
  * Список кандидатов: /developers, /developers/:slug и /candidates.
@@ -13,6 +22,7 @@ const SIGN_UP_WALL = 'Oops! Seems you haven’t signed up';
  */
 export class CandidateListPage extends BasePage {
   #startChat;
+  #names;
   #signUpWall;
 
   constructor(page, userId) {
@@ -20,7 +30,8 @@ export class CandidateListPage extends BasePage {
 
     this.form = new CandidateSearchForm(page, userId);
     this.connection = new ConnectionRequestModal(page, userId);
-    this.#startChat = page.getByRole('button', { name: 'Start chat', exact: true });
+    this.#startChat = chatButton(page);
+    this.#names = candidateName(page);
     this.#signUpWall = page.getByRole('heading', { name: SIGN_UP_WALL, exact: true });
   }
 
@@ -53,20 +64,44 @@ export class CandidateListPage extends BasePage {
     });
   }
 
+  async assertStartChatGone(name) {
+    await this.step(`Assert ${name} no longer has Start chat`, async () => {
+      await expect.poll(async () => {
+        const headings = this.#names;
+        const count = await headings.count();
+
+        for (let index = 0; index < count; index += 1) {
+          const heading = headings.nth(index);
+          const text = (await heading.innerText()).trim();
+
+          if (text !== name) {
+            continue;
+          }
+
+          const card = heading.locator(CARD);
+
+          return chatButton(card).count();
+        }
+
+        return 0;
+      }).toBe(0);
+    });
+  }
+
   async nameOfFirstChat() {
     return await this.nameOfChat(0);
   }
 
   async nameOfChat(index) {
     return await this.step(`Read candidate ${index + 1} name`, async () => {
-      const name = await this.#card(index).getByRole('heading', { level: 2 }).innerText();
+      const name = await candidateName(this.#card(index)).innerText();
 
       return name.trim();
     });
   }
 
   #card(index) {
-    return this.#startChat.nth(index).locator('xpath=ancestor::*[@role="button"][1]');
+    return this.#startChat.nth(index).locator(CARD);
   }
 
   async assertNoChats() {

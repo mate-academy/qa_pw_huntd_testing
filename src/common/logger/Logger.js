@@ -15,9 +15,19 @@ export class Logger {
   }
 
   log(level, message) {
-    if (this.shouldLog(level)) {
-      const timestamp = new Date().toISOString();
-      console.log(`[${timestamp}] [${level.toUpperCase()}]: ${message}`);
+    if (!this.shouldLog(level)) {
+      return;
+    }
+
+    const timestamp = new Date().toISOString();
+    const line = `[${timestamp}] [${level.toUpperCase()}]: ${message}`;
+
+    if (level === 'error') {
+      console.error(line);
+    } else if (level === 'warn') {
+      console.warn(line);
+    } else {
+      console.log(line);
     }
   }
 
@@ -35,10 +45,6 @@ export class Logger {
 
   error(message) {
     this.log('error', message);
-  }
-
-  static getInstance(level = 'error') {
-    return `Logger ${level}`;
   }
 
   getCurrentLevel() {

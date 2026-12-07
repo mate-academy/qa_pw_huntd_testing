@@ -4,6 +4,7 @@ import { expect } from '@playwright/test';
 
 /** Форма Add job manualy внутри модалки Post a job. */
 export class AddJobForm extends BaseComponent {
+  #heading;
   #modal;
   #link;
   #contact;
@@ -12,9 +13,8 @@ export class AddJobForm extends BaseComponent {
   constructor(page, userId) {
     super(page, userId);
 
-    this.#modal = page.locator('[class*=modalWrapper]').filter({
-      has: page.getByRole('heading', { name: 'Reach exclusive engineers', level: 3 }),
-    });
+    this.#heading = page.getByRole('heading', { name: 'Reach exclusive engineers', level: 3 });
+    this.#modal = page.locator('[class*=modalWrapper]').filter({ has: this.#heading });
     this.#link = this.#modal.getByLabel('Job details');
     this.#contact = this.#modal.getByLabel('Contact information');
     this.#submit = this.#modal.getByRole('button', { name: 'Post a job', exact: true });
@@ -22,7 +22,7 @@ export class AddJobForm extends BaseComponent {
 
   async assertVisible() {
     await this.step('Assert manual job form is visible', async () => {
-      await expect(this.#modal.getByRole('heading', { name: 'Reach exclusive engineers', level: 3 })).toBeVisible();
+      await expect(this.#heading).toBeVisible();
       await expect(this.#modal.getByText('Leave job details and we will contact you soon.')).toBeVisible();
       await expect(this.#link).toBeVisible();
       await expect(this.#contact).toBeVisible();

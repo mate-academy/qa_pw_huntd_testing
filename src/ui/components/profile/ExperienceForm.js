@@ -1,6 +1,7 @@
 import { BaseComponent } from '../BaseComponent';
 import { expect } from '@playwright/test';
 import { ERROR, MONTHS } from '../../../common/testData/workExperience';
+import { metaError } from '../formField';
 
 const REQUIRED = [ERROR.role, ERROR.company, ERROR.startMonth, ERROR.startYear];
 
@@ -14,6 +15,10 @@ export class ExperienceForm extends BaseComponent {
   #cancelButton;
   #continueButton;
   #menu;
+  #monthOptions;
+  #workingHere;
+  #endDate;
+  #endMonth;
 
   constructor(page, userId) {
     super(page, userId);
@@ -27,10 +32,18 @@ export class ExperienceForm extends BaseComponent {
     this.#cancelButton = page.getByRole('button', { name: 'Cancel', exact: true });
     this.#continueButton = page.getByRole('button', { name: /save and continue/i });
     this.#menu = page.locator('.select__menu');
+    this.#monthOptions = this.#menu.locator('.select__option');
+    this.#workingHere = page.getByRole('button', { name: /working here/i });
+    this.#endDate = page.getByRole('button', { name: 'End date', exact: true });
+    this.#endMonth = page.locator('#endMonth');
+  }
+
+  #monthInput(inputId) {
+    return this.page.locator(`#${inputId}`);
   }
 
   #monthControl(inputId) {
-    return this.page.locator(`#${inputId}`).locator('xpath=ancestor::div[contains(@class,"select__control")]');
+    return this.#monthInput(inputId).locator('xpath=ancestor::div[contains(@class,"select__control")]');
   }
 
   #yearInput(name) {
@@ -42,11 +55,7 @@ export class ExperienceForm extends BaseComponent {
   }
 
   #error(text) {
-    const escaped = text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-    return this.page
-      .locator('[class*=FormField_metaBlock]')
-      .filter({ hasText: new RegExp(`^${escaped}$`) });
+    return metaError(this.page, text);
   }
 
   async #openMonth(inputId) {
@@ -90,7 +99,7 @@ export class ExperienceForm extends BaseComponent {
   async searchMonth(inputId, query) {
     await this.step(`Search month for ${query}`, async () => {
       await this.#openMonth(inputId);
-      const input = this.page.locator(`#${inputId}`);
+      const input = this.#monthInput(inputId);
       await input.fill('');
 
       if (query) {
@@ -102,7 +111,7 @@ export class ExperienceForm extends BaseComponent {
   async selectMonth(inputId, month) {
     await this.step(`Select ${month}`, async () => {
       await this.#openMonth(inputId);
-      await this.#menu.locator('.select__option').getByText(month, { exact: true }).click();
+      await this.#monthOptions.getByText(month, { exact: true }).click();
     });
   }
 
@@ -118,13 +127,13 @@ export class ExperienceForm extends BaseComponent {
 
   async chooseWorkingHere() {
     await this.step('Choose I’m working here', async () => {
-      await this.page.getByRole('button', { name: /working here/i }).click();
+      await this.#workingHere.click();
     });
   }
 
   async chooseEndDate() {
     await this.step('Choose end date', async () => {
-      await this.page.getByRole('button', { name: 'End date', exact: true }).click();
+      await this.#endDate.click();
     });
   }
 
@@ -224,8 +233,8 @@ export class ExperienceForm extends BaseComponent {
       await expect(this.#companyInput).toHaveAttribute('placeholder', 'Company name');
       await expect(this.#monthControl('startMonth').locator('.select__placeholder')).toHaveText('Month');
       await expect(this.#yearInput('startYear')).toHaveAttribute('placeholder', 'Year');
-      await expect(this.page.getByRole('button', { name: /working here/i })).toHaveClass(/is-active/);
-      await expect(this.page.locator('#endMonth')).toHaveCount(0);
+      await expect(this.#workingHere).toHaveClass(/is-active/);
+      await expect(this.#endMonth).toHaveCount(0);
       await expect(this.#achievementsInput).toHaveAttribute(
         'placeholder',
         "Describe what you've built and the achievements you had at this workplace.",
@@ -238,13 +247,13 @@ export class ExperienceForm extends BaseComponent {
 
   async assertMonthOptions(names) {
     await this.step(`Assert months are ${names.join(', ') || 'empty'}`, async () => {
-      await expect(this.#menu.locator('.select__option')).toHaveText(names);
+      await expect(this.#monthOptions).toHaveText(names);
     });
   }
 
   async assertMonths() {
     await this.step('Assert every month is listed', async () => {
-      await expect(this.#menu.locator('.select__option')).toHaveText(MONTHS);
+      await expect(this.#monthOptions).toHaveText(MONTHS);
     });
   }
 
@@ -268,16 +277,16 @@ export class ExperienceForm extends BaseComponent {
 
   async assertWorkingHere() {
     await this.step('Assert end date is hidden', async () => {
-      await expect(this.page.getByRole('button', { name: /working here/i })).toHaveClass(/is-active/);
-      await expect(this.page.locator('#endMonth')).toHaveCount(0);
+      await expect(this.#workingHere).toHaveClass(/is-active/);
+      await expect(this.#endMonth).toHaveCount(0);
       await expect(this.page.locator('#endYear')).toHaveCount(0);
     });
   }
 
   async assertEndDateOpen() {
     await this.step('Assert end date can be entered', async () => {
-      await expect(this.page.getByRole('button', { name: 'End date', exact: true })).toHaveClass(/is-active/);
-      await expect(this.page.locator('#endMonth')).toBeVisible();
+      await expect(this.#endDate).toHaveClass(/is-active/);
+      await expect(this.#endMonth).toBeVisible();
       await expect(this.#yearInput('endYear')).toBeVisible();
       await expect(this.#monthControl('endMonth').locator('.select__placeholder')).toHaveText('Month');
       await expect(this.#yearInput('endYear')).toHaveAttribute('placeholder', 'Year');

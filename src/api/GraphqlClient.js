@@ -18,7 +18,16 @@ export class GraphqlClient {
     const response = await this.request.post(API.graphql, {
       data: { query, variables },
     });
-    const body = await response.json();
+    const raw = await response.text();
+    let body;
+
+    try {
+      body = JSON.parse(raw);
+    } catch {
+      throw new Error(
+        `GraphQL response is not JSON (status ${response.status()}): ${raw.slice(0, 300)}`,
+      );
+    }
 
     this.logger.responseLog('POST', API.graphql, body, response.status());
 

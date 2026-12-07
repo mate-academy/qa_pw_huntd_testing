@@ -6,16 +6,6 @@ import { BioPage } from '../pages/profile/BioPage';
 import { ContactsPage } from '../pages/profile/ContactsPage';
 import { FeedbackPage } from '../pages/profile/FeedbackPage';
 import { buildCompleteCandidate } from '../../common/testData/completeCandidate';
-import { POSITION, ROLE, SKILLS } from '../../common/testData/candidateProfile';
-import {
-  CITY,
-  ENGLISH_LEVEL,
-  EXPERIENCE,
-  SALARY_LIMIT,
-} from '../../common/testData/jobExpectations';
-import { ACHIEVEMENTS, WORK_EXPECTATIONS } from '../../common/testData/candidateBio';
-import { WORK } from '../../common/testData/workExperience';
-import { FIRST_NAME, LAST_NAME, LINKEDIN } from '../../common/testData/candidateContacts';
 import { COMMENT, SCORE } from '../../common/testData/candidateFeedback';
 
 /** Пройти все шаги кандидата от Role до отзыва. В конце открыто превью. */
@@ -24,20 +14,20 @@ export async function completeCandidateProfile(session) {
   const role = session.at(CandidateProfilePage);
 
   await saveProfileInformation(role, {
-    position: POSITION,
-    roles: [ROLE.frontend],
-    skills: SKILLS.slice(0, 5),
+    position: filled.role.request.position,
+    roles: [filled.role.saved.roleName],
+    skills: filled.role.saved.skills,
   });
   await role.assertContinuedToExpectations();
 
   const expectations = session.at(JobExpectationsPage);
 
   await expectations.form.fillExpectations({
-    monthly: true,
-    salary: SALARY_LIMIT.monthly.min,
-    experience: EXPERIENCE,
-    english: ENGLISH_LEVEL,
-    city: CITY,
+    monthly: filled.expectations.saved.monthly,
+    salary: filled.expectations.request.salary,
+    experience: filled.expectations.saved.experienceLabel,
+    english: filled.expectations.saved.englishLabel,
+    city: filled.expectations.request.cities[0].cityName,
   });
   await expectations.form.save();
   await expectations.assertContinuedToExperiencePage();
@@ -46,11 +36,11 @@ export async function completeCandidateProfile(session) {
 
   await experience.form.addManually();
   await experience.form.fillWorkplace({
-    role: WORK.role,
-    company: WORK.company,
-    startMonth: WORK.month,
-    startYear: WORK.year,
-    description: WORK.description,
+    role: filled.experience.request.title,
+    company: filled.experience.request.companyName,
+    startMonth: filled.experience.saved.startMonth,
+    startYear: filled.experience.saved.startYear,
+    description: filled.experience.request.description,
   });
   await experience.form.save();
   await experience.form.continue();
@@ -58,16 +48,16 @@ export async function completeCandidateProfile(session) {
 
   const bio = session.at(BioPage);
 
-  await bio.form.fillAchievements(ACHIEVEMENTS);
-  await bio.form.fillExpectations(WORK_EXPECTATIONS);
+  await bio.form.fillAchievements(filled.bio.request.achievements);
+  await bio.form.fillExpectations(filled.bio.request.workExpectations);
   await bio.form.save();
   await bio.assertContinuedToContacts();
 
   const contacts = session.at(ContactsPage);
 
-  await contacts.form.fillFirstName(FIRST_NAME);
-  await contacts.form.fillLastName(LAST_NAME);
-  await contacts.form.fillLinkedin(LINKEDIN);
+  await contacts.form.fillFirstName(filled.contacts.request.firstName);
+  await contacts.form.fillLastName(filled.contacts.request.lastName);
+  await contacts.form.fillLinkedin(filled.contacts.request.linkedinUrl);
   await contacts.form.save();
   await contacts.assertContinuedToFeedback();
 

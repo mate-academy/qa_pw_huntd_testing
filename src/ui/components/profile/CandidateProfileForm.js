@@ -1,6 +1,7 @@
 import { BaseComponent } from '../BaseComponent';
 import { SelectField } from './SelectField';
 import { expect } from '@playwright/test';
+import { fieldError } from '../formField';
 
 const POSITION_REQUIRED = 'Position is required';
 const POSITION_BLANK = "This field can't be empty";
@@ -26,21 +27,11 @@ export class CandidateProfileForm extends BaseComponent {
     this.#roles = new SelectField(page, userId, 'specializations');
     this.#skills = new SelectField(page, userId, 'technologies');
     this.#saveButton = page.getByRole('button', { name: /save and continue|save changes/i });
-    this.#positionRequired = this.#fieldError('position', POSITION_REQUIRED);
-    this.#positionBlank = this.#fieldError('position', POSITION_BLANK);
-    this.#roleRequired = this.#fieldError('specializations', ROLE_REQUIRED);
-    this.#skillsMinError = this.#fieldError('technologies', SKILLS_MIN);
-    this.#skillsMaxError = this.#fieldError('technologies', SKILLS_MAX);
-  }
-
-  #fieldError(inputId, text) {
-    const escaped = text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-    return this.page
-      .locator(`[for="${inputId}"]`)
-      .locator('..')
-      .locator('[class*=FormField_metaBlock]')
-      .filter({ hasText: new RegExp(`^${escaped}$`) });
+    this.#positionRequired = fieldError(page, 'position', POSITION_REQUIRED);
+    this.#positionBlank = fieldError(page, 'position', POSITION_BLANK);
+    this.#roleRequired = fieldError(page, 'specializations', ROLE_REQUIRED);
+    this.#skillsMinError = fieldError(page, 'technologies', SKILLS_MIN);
+    this.#skillsMaxError = fieldError(page, 'technologies', SKILLS_MAX);
   }
 
   async fillPosition(position) {

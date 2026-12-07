@@ -1,20 +1,12 @@
-import { API } from '../apiRoutes';
+import { graphqlBody } from './graphqlRequest';
 
 export function isCategoryJobsRequest(keywords) {
   return (request) => {
-    if (request.url() !== API.graphql) {
-      return false;
-    }
+    const body = graphqlBody(request);
+    const sent = body?.variables?.options?.keywords;
 
-    try {
-      const body = JSON.parse(request.postData() || '');
-      const sent = body.variables?.options?.keywords;
-
-      return body.query?.includes('vacancies(')
-        && Array.isArray(sent)
-        && sent.join(',') === keywords.join(',');
-    } catch {
-      return false;
-    }
+    return Boolean(body?.query?.includes('vacancies('))
+      && Array.isArray(sent)
+      && sent.join(',') === keywords.join(',');
   };
 }

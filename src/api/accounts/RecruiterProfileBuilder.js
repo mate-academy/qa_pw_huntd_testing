@@ -1,5 +1,6 @@
 import { RecruiterProfileApi } from '../RecruiterProfileApi';
 import { buildCompleteRecruiter } from '../../common/testData/completeRecruiter';
+import { ProfileBuilder } from './ProfileBuilder';
 
 const STEPS = [
   {
@@ -29,45 +30,22 @@ const SECTIONS = STEPS.map((step) => step.name);
  * with заменяет поля шага, например { company: { companyName } }.
  * Активация требует контакты: без них сайт не ставит статус ACTIVE.
  */
-export class RecruiterProfileBuilder {
-  #user;
-  #only = null;
-  #without = new Set();
-  #overrides = {};
-
+export class RecruiterProfileBuilder extends ProfileBuilder {
   constructor(user) {
-    this.#user = user;
-  }
-
-  only(sections = []) {
-    this.#only = new Set(this.#names(sections));
-    return this;
-  }
-
-  without(sections = []) {
-    for (const section of this.#names(sections)) {
-      this.#without.add(section);
-    }
-
-    return this;
-  }
-
-  with(overrides = {}) {
-    this.#overrides = overrides;
-    return this;
+    super(user, SECTIONS, 'recruiter');
   }
 
   async create() {
-    if (this.#enabled('activate') && !this.#enabled('contacts')) {
+    if (this.isEnabled('activate') && !this.isEnabled('contacts')) {
       throw new Error('Active recruiter needs contacts');
     }
 
-    const data = buildCompleteRecruiter(this.#overrides);
+    const data = buildCompleteRecruiter(this.overrides());
     const saved = {};
 
-    await RecruiterProfileApi.withStorage(this.#user.storageState, async (api) => {
+    await RecruiterProfileApi.withStorage(this.user().storageState, async (api) => {
       for (const step of STEPS) {
-        if (!this.#enabled(step.name)) {
+        if (!this.isEnabled(step.name)) {
           continue;
         }
 
@@ -81,28 +59,8 @@ export class RecruiterProfileBuilder {
       }
     });
 
-    const kind = this.#enabled('activate') ? 'recruiter' : 'recruiterDraft';
+    const kind = this.isEnabled('activate') ? 'recruiter' : 'recruiterDraft';
 
-    return { ...this.#user, kind, ...saved };
-  }
-
-  #enabled(name) {
-    if (this.#only) {
-      return this.#only.has(name);
-    }
-
-    return !this.#without.has(name);
-  }
-
-  #names(sections) {
-    const list = Array.isArray(sections) ? sections : [sections];
-
-    for (const section of list) {
-      if (!SECTIONS.includes(section)) {
-        throw new Error(`Unknown recruiter section: ${section}`);
-      }
-    }
-
-    return list;
+    return { ...this.user(), kind, ...saved };
   }
 }

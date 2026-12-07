@@ -50,12 +50,6 @@ export class PerfectCandidatePage extends BasePage {
     });
   }
 
-  async assertRedirectedToSignIn() {
-    await this.step('Assert guest is sent to sign in', async () => {
-      await expect(this.page).toHaveURL(/\/sign-in\?redirectUrl=/);
-    });
-  }
-
   async assertVisible() {
     await this.step('Assert perfect candidate page is visible', async () => {
       await expect(this.#title).toBeVisible();

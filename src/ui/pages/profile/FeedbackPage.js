@@ -16,6 +16,7 @@ export class FeedbackPage extends BasePage {
     super(page, userId);
 
     this._url = PAGES.candidateFeedback;
+    this._urlPattern = FEEDBACK_URL;
     this.header = new InternalHeader(page, userId, HEADER_ROLE.candidate);
     this.form = new FeedbackForm(page, userId);
 
@@ -24,23 +25,11 @@ export class FeedbackPage extends BasePage {
     this.#commentQuestion = page.getByText('How can we make the profile creation process better?');
   }
 
-  async assertOpened() {
-    await this.step('Assert Feedback page is opened', async () => {
-      await expect(this.page).toHaveURL(FEEDBACK_URL);
-    });
-  }
-
   async assertContinuedToPreview() {
     await this.step('Assert candidate preview is opened', async () => {
       await expect(this.page).toHaveURL(/\/profile-preview\/candidate$/);
       await expect(this.page.getByRole('heading', { name: '404' })).toBeHidden();
       await expect(this.page.getByText('Achievements / Key results')).toBeVisible();
-    });
-  }
-
-  async assertRedirectedToSignIn() {
-    await this.step('Assert guest is sent to sign in', async () => {
-      await expect(this.page).toHaveURL(/\/sign-in\?redirectUrl=/);
     });
   }
 

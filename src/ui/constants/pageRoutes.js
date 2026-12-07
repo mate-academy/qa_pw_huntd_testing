@@ -14,6 +14,7 @@ export const PAGES = {
   chats: `${BASE_URL}/chats`,
 
   accountSettings: `${BASE_URL}/settings/social-profiles`,
+  changePassword: `${BASE_URL}/settings/change-password`,
 
   chooseProfile: `${BASE_URL}/choose-profile`,
   candidateProfile: `${BASE_URL}/profile/candidate`,

@@ -3,6 +3,7 @@ import { ExternalHeader } from '../../components/header/ExternalHeader';
 import { Footer } from '../../components/footer/Footer';
 import { PAGES } from '../../constants/pageRoutes';
 import { expect } from '@playwright/test';
+import { metaError } from '../../components/formField';
 
 export class ForgotPasswordPage extends BasePage {
   #card;
@@ -22,8 +23,8 @@ export class ForgotPasswordPage extends BasePage {
     this.header = new ExternalHeader(page, userId);
     this.footer = new Footer(page, userId);
 
-    this.#card = page.getByRole('heading', { name: 'Forgot password', exact: true }).locator('..');
-    this.#title = this.#card.getByRole('heading', { name: 'Forgot password', exact: true });
+    this.#title = page.getByRole('heading', { name: 'Forgot password', exact: true });
+    this.#card = this.#title.locator('..');
     this.#hint = this.#card.getByText(/we'll send you a link to reset your password/i);
     this.#emailInput = this.#card.getByRole('textbox', { name: 'Email' });
     this.#sendCodeButton = this.#card.getByRole('button', { name: /send code/i });
@@ -34,11 +35,7 @@ export class ForgotPasswordPage extends BasePage {
   }
 
   #message(text) {
-    const escaped = text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-    return this.#card
-      .locator('[class*=FormField_metaBlock]')
-      .filter({ hasText: new RegExp(`^${escaped}$`) });
+    return metaError(this.#card, text);
   }
 
   async fillEmail(email) {

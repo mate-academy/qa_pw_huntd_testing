@@ -16,6 +16,7 @@ export class RecruiterProfilePage extends BasePage {
     super(page, userId);
 
     this._url = PAGES.recruiterProfile;
+    this._signInFrom = '/profile/recruiter';
     this.header = new MinimalHeader(page, userId, HEADER_ROLE.recruiter);
     this.footer = new Footer(page, userId);
     this.form = new CompanyDetailsForm(page, userId);
@@ -36,12 +37,6 @@ export class RecruiterProfilePage extends BasePage {
   async assertContinuedToContacts() {
     await this.step('Assert contacts step is opened', async () => {
       await expect(this.page).toHaveURL(PAGES.recruiterContacts);
-    });
-  }
-
-  async assertRedirectedToSignIn() {
-    await this.step('Assert guest is sent to sign in', async () => {
-      await expect(this.page).toHaveURL(/\/sign-in\?redirectUrl=%252Fprofile%252Frecruiter$/);
     });
   }
 

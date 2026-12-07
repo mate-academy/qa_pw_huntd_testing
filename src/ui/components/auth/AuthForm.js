@@ -1,5 +1,6 @@
 import { BaseComponent } from '../BaseComponent';
 import { expect } from '@playwright/test';
+import { metaError } from '../formField';
 
 export class AuthForm extends BaseComponent {
   #emailInput;
@@ -25,11 +26,7 @@ export class AuthForm extends BaseComponent {
   }
 
   errorMessage(text) {
-    const escaped = text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-    return this.page
-      .locator('[class*=FormField_metaBlock]')
-      .filter({ hasText: new RegExp(`^${escaped}$`) });
+    return metaError(this.page, text);
   }
 
   async fillEmail(email) {

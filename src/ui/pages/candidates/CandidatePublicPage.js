@@ -4,11 +4,23 @@ import { expect } from '@playwright/test';
 /** Публичная страница кандидата. Если чат уже есть, Send message открывает его в новом окне. */
 export class CandidatePublicPage extends BasePage {
   #sendMessage;
+  #connectionForm;
+  #connectionMessage;
+  #connectionSend;
 
   constructor(page, userId) {
     super(page, userId);
 
     this.#sendMessage = page.getByRole('button', { name: 'Send message', exact: true });
+    this.#connectionForm = page.locator('form').filter({
+      has: page.getByRole('heading', { name: 'Send connection request', level: 3 }),
+    });
+    this.#connectionMessage = this.#connectionForm.locator('textarea');
+    this.#connectionSend = this.#connectionForm.getByRole('button', { name: 'Send message', exact: true });
+  }
+
+  async open() {
+    throw new Error('CandidatePublicPage has no fixed URL. Open it from a profile link.');
   }
 
   async assertProfile(name) {
@@ -22,11 +34,9 @@ export class CandidatePublicPage extends BasePage {
   async send(message) {
     await this.step('Send a message from the profile', async () => {
       await this.#sendMessage.click();
-      const form = this.#connectionForm();
-
-      await form.locator('textarea').fill(message);
-      await form.getByRole('button', { name: 'Send message', exact: true }).click();
-      await expect(form).toBeHidden({ timeout: 15_000 });
+      await this.#connectionMessage.fill(message);
+      await this.#connectionSend.click();
+      await expect(this.#connectionForm).toBeHidden({ timeout: 15_000 });
     });
   }
 
@@ -47,12 +57,6 @@ export class CandidatePublicPage extends BasePage {
       await chat.waitForURL(/\/chats\/.+/);
 
       return chat;
-    });
-  }
-
-  #connectionForm() {
-    return this.page.locator('form').filter({
-      has: this.page.getByRole('heading', { name: 'Send connection request', level: 3 }),
     });
   }
 }

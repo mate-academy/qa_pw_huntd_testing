@@ -17,27 +17,20 @@ export class ExternalHeader extends BaseHeader {
     this.#jobsLink = this.root.getByRole('link', { name: 'Jobs', exact: true });
   }
 
-  async #follow(link, name, url) {
-    await this.step(`Click ${name}`, async () => {
-      await link.click();
-      await expect(this.page).toHaveURL(url);
-    });
-  }
-
   async clickSignInButton() {
-    await this.#follow(this.#signInLink, 'Sign in', PAGES.signIn);
+    await this.followLink(this.#signInLink, 'Sign in', PAGES.signIn);
   }
 
   async clickSignUpButton() {
-    await this.#follow(this.#signUpLink, 'Sign up', PAGES.signUp);
+    await this.followLink(this.#signUpLink, 'Sign up', PAGES.signUp);
   }
 
   async clickCandidatesLink() {
-    await this.#follow(this.#candidatesLink, 'Candidates', PAGES.candidates);
+    await this.followLink(this.#candidatesLink, 'Candidates', PAGES.candidates);
   }
 
   async clickJobsLink() {
-    await this.#follow(this.#jobsLink, 'Jobs', PAGES.jobs);
+    await this.followLink(this.#jobsLink, 'Jobs', PAGES.jobs);
   }
 
   async assertVisible() {

@@ -26,6 +26,20 @@ const OFFER = {
 };
 
 export class ConnectionRequestModal extends BaseComponent {
+  #heading;
+  #form;
+  #message;
+  #sendButton;
+
+  constructor(page, userId) {
+    super(page, userId);
+
+    this.#heading = page.getByRole('heading', { name: 'Send connection request', level: 3 });
+    this.#form = page.locator('form').filter({ has: this.#heading });
+    this.#message = this.#form.locator('textarea');
+    this.#sendButton = this.#form.getByRole('button', { name: 'Send message', exact: true });
+  }
+
   async assertSignUp() {
     await this.#assertOffer(OFFER.signUp);
   }
@@ -44,34 +58,27 @@ export class ConnectionRequestModal extends BaseComponent {
    */
   async assertComposer() {
     await this.step('Assert a connection message can be written', async () => {
-      const form = this.#composer();
-      const message = form.locator('textarea');
-
-      await expect(form.getByRole('heading', { name: 'Send connection request', level: 3 })).toBeVisible();
-      await message.fill('Hello');
-      await expect(message).toHaveValue('Hello');
-      await expect(form.getByRole('button', { name: 'Send message', exact: true })).toBeEnabled();
+      await expect(this.#heading).toBeVisible();
+      await this.#message.fill('Hello');
+      await expect(this.#message).toHaveValue('Hello');
+      await expect(this.#sendButton).toBeEnabled();
     });
   }
 
   async assertMessageRequired() {
     await this.step('Assert a connection message is required', async () => {
-      const form = this.#composer();
-
-      await form.getByRole('button', { name: 'Send message', exact: true }).click();
-      await expect(form.getByText(MESSAGE_REQUIRED, { exact: true })).toBeVisible();
-      await expect(form.getByRole('heading', { name: 'Send connection request', level: 3 })).toBeVisible();
+      await this.#sendButton.click();
+      await expect(this.#form.getByText(MESSAGE_REQUIRED, { exact: true })).toBeVisible();
+      await expect(this.#heading).toBeVisible();
     });
   }
 
   /** Создаёт чат и кладёт в него текст. Пустое сообщение сайт не отправляет. */
   async send(message) {
     await this.step('Send a connection message', async () => {
-      const form = this.#composer();
-
-      await form.locator('textarea').fill(message);
-      await form.getByRole('button', { name: 'Send message', exact: true }).click();
-      await expect(form).toBeHidden({ timeout: 15_000 });
+      await this.#message.fill(message);
+      await this.#sendButton.click();
+      await expect(this.#form).toBeHidden({ timeout: 15_000 });
     });
   }
 
@@ -84,12 +91,6 @@ export class ConnectionRequestModal extends BaseComponent {
         'href',
         new RegExp(`${pathname(href)}$`),
       );
-    });
-  }
-
-  #composer() {
-    return this.page.locator('form').filter({
-      has: this.page.getByRole('heading', { name: 'Send connection request', level: 3 }),
     });
   }
 }

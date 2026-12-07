@@ -37,8 +37,29 @@ export class BasePage {
 
   async assertOpened() {
     await this.step(`Assert ${this._pageName()} page is opened`, async () => {
-      await this.page.waitForURL(this.url());
-      await expect(this.page).toHaveURL(this.url());
+      const expected = this._urlPattern ?? this.url();
+
+      if (expected instanceof RegExp) {
+        await expect(this.page).toHaveURL(expected);
+        return;
+      }
+
+      await this.page.waitForURL(expected);
+      await expect(this.page).toHaveURL(expected);
+    });
+  }
+
+  /**
+   * Гостя уводит на вход.
+   * _signInFrom — путь, который сайт кладёт в redirectUrl. Без него проверяется только сам параметр.
+   */
+  async assertRedirectedToSignIn() {
+    const suffix = this._signInFrom
+      ? `${encodeURIComponent(encodeURIComponent(this._signInFrom))}$`
+      : '';
+
+    await this.step('Assert guest is sent to sign in', async () => {
+      await expect(this.page).toHaveURL(new RegExp(`/sign-in\\?redirectUrl=${suffix}`));
     });
   }
 }
