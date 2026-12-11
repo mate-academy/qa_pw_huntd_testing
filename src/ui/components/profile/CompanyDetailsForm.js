@@ -1,6 +1,7 @@
 import { BaseComponent } from '../BaseComponent';
 import { expect } from '@playwright/test';
 import { fieldError } from '../formField';
+import { FormComposite, TextField } from '../composite/FormPart';
 
 export class CompanyDetailsForm extends BaseComponent {
   #roleInput;
@@ -10,17 +11,31 @@ export class CompanyDetailsForm extends BaseComponent {
   #companyRequiredError;
   #roleEmptyError;
   #companyEmptyError;
+  #fields;
 
   constructor(page, userId) {
     super(page, userId);
 
     this.#roleInput = page.getByRole('textbox', { name: 'My role' });
     this.#companyInput = page.getByRole('textbox', { name: 'Company', exact: true });
+    this.#fields = new FormComposite([
+      new TextField(this.#roleInput, 'position'),
+      new TextField(this.#companyInput, 'companyName'),
+    ]);
     this.#saveButton = page.getByRole('button', { name: /save and continue/i });
     this.#roleRequiredError = fieldError(page, 'position', 'Role is required');
     this.#companyRequiredError = fieldError(page, 'companyName', 'Company is required');
     this.#roleEmptyError = fieldError(page, 'position', "This field can't be empty");
     this.#companyEmptyError = fieldError(page, 'companyName', "This field can't be empty");
+  }
+
+  async fill({ role, company, position, companyName } = {}) {
+    await this.step('Fill company details', async () => {
+      await this.#fields.fill({
+        position: position ?? role,
+        companyName: companyName ?? company,
+      });
+    });
   }
 
   async fillRole(role) {
@@ -78,8 +93,7 @@ export class CompanyDetailsForm extends BaseComponent {
 
   async assertVisible() {
     await this.step('Assert company details form is visible', async () => {
-      await expect(this.#roleInput).toBeVisible();
-      await expect(this.#companyInput).toBeVisible();
+      await this.#fields.assertVisible();
       await expect(this.#saveButton).toBeVisible();
     });
   }

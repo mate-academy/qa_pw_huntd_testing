@@ -2,6 +2,7 @@ import { BaseComponent } from '../BaseComponent';
 import { expect } from '@playwright/test';
 import { ERROR, MONTHS } from '../../../common/testData/workExperience';
 import { metaError } from '../formField';
+import { FormComposite, TextField } from '../composite/FormPart';
 
 const REQUIRED = [ERROR.role, ERROR.company, ERROR.startMonth, ERROR.startYear];
 
@@ -19,6 +20,8 @@ export class ExperienceForm extends BaseComponent {
   #workingHere;
   #endDate;
   #endMonth;
+  #workplaceText;
+  #descriptionField;
 
   constructor(page, userId) {
     super(page, userId);
@@ -28,6 +31,11 @@ export class ExperienceForm extends BaseComponent {
     this.#roleInput = page.locator('#title');
     this.#companyInput = page.locator('#companyName');
     this.#achievementsInput = page.locator('#description');
+    this.#workplaceText = new FormComposite([
+      new TextField(this.#roleInput, 'role'),
+      new TextField(this.#companyInput, 'company'),
+    ]);
+    this.#descriptionField = new TextField(this.#achievementsInput, 'description');
     this.#saveButton = page.locator('form').getByRole('button', { name: 'Save', exact: true });
     this.#cancelButton = page.getByRole('button', { name: 'Cancel', exact: true });
     this.#continueButton = page.getByRole('button', { name: /save and continue/i });
@@ -148,13 +156,7 @@ export class ExperienceForm extends BaseComponent {
     workingHere = true,
   } = {}) {
     await this.step('Fill workplace', async () => {
-      if (role !== undefined) {
-        await this.fillRole(role);
-      }
-
-      if (company !== undefined) {
-        await this.fillCompany(company);
-      }
+      await this.#workplaceText.fill({ role, company });
 
       if (startMonth) {
         await this.selectMonth('startMonth', startMonth);
@@ -176,9 +178,7 @@ export class ExperienceForm extends BaseComponent {
         }
       }
 
-      if (description !== undefined) {
-        await this.fillAchievements(description);
-      }
+      await this.#descriptionField.fill({ description });
     });
   }
 

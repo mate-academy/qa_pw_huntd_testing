@@ -2,6 +2,7 @@ import { BaseComponent } from '../BaseComponent';
 import { expect } from '@playwright/test';
 import { ERROR } from '../../../common/testData/candidateContacts';
 import { fieldError } from '../formField';
+import { FormComposite, TextField } from '../composite/FormPart';
 
 export class ContactsForm extends BaseComponent {
   #walletInput;
@@ -15,6 +16,7 @@ export class ContactsForm extends BaseComponent {
   #linkedinInvalid;
   #usualAvatar;
   #activateButton;
+  #fields;
 
   constructor(page, userId) {
     super(page, userId);
@@ -23,6 +25,11 @@ export class ContactsForm extends BaseComponent {
     this.#firstNameInput = page.locator('#firstName');
     this.#lastNameInput = page.locator('#lastName');
     this.#linkedinInput = page.locator('#linkedinUrl');
+    this.#fields = new FormComposite([
+      new TextField(this.#firstNameInput, 'firstName'),
+      new TextField(this.#lastNameInput, 'lastName'),
+      new TextField(this.#linkedinInput, 'linkedinUrl'),
+    ]);
     this.#avatarInput = page.locator('#avatar');
     this.#saveButton = page.getByRole('button', { name: /save and continue|activate profile/i });
     this.#firstNameRequired = fieldError(page, 'firstName', ERROR.firstName);
@@ -30,6 +37,16 @@ export class ContactsForm extends BaseComponent {
     this.#linkedinInvalid = fieldError(page, 'linkedinUrl', ERROR.linkedin);
     this.#usualAvatar = page.getByRole('button', { name: 'Usual avatar', exact: true });
     this.#activateButton = page.getByRole('button', { name: /activate profile/i });
+  }
+
+  async fill({ firstName, lastName, linkedin, linkedinUrl } = {}) {
+    await this.step('Fill contacts', async () => {
+      await this.#fields.fill({
+        firstName,
+        lastName,
+        linkedinUrl: linkedinUrl ?? linkedin,
+      });
+    });
   }
 
   async fillFirstName(name) {

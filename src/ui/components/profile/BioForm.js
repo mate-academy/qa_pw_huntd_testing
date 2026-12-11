@@ -2,6 +2,7 @@ import { BaseComponent } from '../BaseComponent';
 import { expect } from '@playwright/test';
 import { ERROR } from '../../../common/testData/candidateBio';
 import { field, fieldError } from '../formField';
+import { FormComposite, TextField } from '../composite/FormPart';
 
 const ACHIEVEMENTS_PLACEHOLDER = 'What were the key results that you helped your product to achieve? How did you contribute to these key results?';
 const EXPECTATIONS_PLACEHOLDER = 'What do you expect from your next job? Anything you want to avoid there?';
@@ -11,18 +12,32 @@ export class BioForm extends BaseComponent {
   #expectationsInput;
   #saveButton;
   #achievementsRequired;
+  #fields;
 
   constructor(page, userId) {
     super(page, userId);
 
     this.#achievementsInput = page.locator('#achievements');
     this.#expectationsInput = page.locator('#workExpectations');
+    this.#fields = new FormComposite([
+      new TextField(this.#achievementsInput, 'achievements'),
+      new TextField(this.#expectationsInput, 'workExpectations'),
+    ]);
     this.#saveButton = page.getByRole('button', { name: /save and continue/i });
     this.#achievementsRequired = fieldError(page, 'achievements', ERROR.achievements);
   }
 
   #field(inputId) {
     return field(this.page, inputId);
+  }
+
+  async fill({ achievements, expectations, workExpectations } = {}) {
+    await this.step('Fill bio', async () => {
+      await this.#fields.fill({
+        achievements,
+        workExpectations: workExpectations ?? expectations,
+      });
+    });
   }
 
   async fillAchievements(achievements) {
@@ -64,6 +79,7 @@ export class BioForm extends BaseComponent {
 
   async assertVisible() {
     await this.step('Assert bio form is visible', async () => {
+      await this.#fields.assertVisible();
       await expect(this.#field('achievements').locator('label')).toHaveText('Achievements / Key results');
       await expect(this.#achievementsInput).toBeVisible();
       await expect(this.#achievementsInput).toHaveValue('');

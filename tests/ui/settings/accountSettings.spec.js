@@ -2,7 +2,7 @@ import { LABEL, mark, test } from '../../_fixtures/index';
 import { AccountSettingsPage } from '../../../src/ui/pages/settings/AccountSettingsPage';
 import { ChatsPage } from '../../../src/ui/pages/chats/ChatsPage';
 
-// Draft в шапке есть только у кандидата. Рекрутер и только что зарегистрированный его не видят.
+// Only a candidate has Draft in the header. A recruiter and a just registered user do not see it.
 const ACCOUNTS = [
   { role: 'registered', users: ['registered'], draft: false },
   { role: 'candidate draft', users: ['candidateDraft'], draft: true },

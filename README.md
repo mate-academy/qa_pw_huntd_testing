@@ -33,6 +33,8 @@ npm install -g allure-commandline
 
 ## How to run the tests
 
+The commands in this section run in a local terminal. The same suite can run in Docker. That flow is in the next section.
+
 Create a `.env` file in the project root. Tests open Huntd by this address:
 
 ```
@@ -67,6 +69,88 @@ npx playwright test tests/ui/auth/signIn/successfulSignIn.spec.js
 ```
 
 The suite signs up new users on https://huntd.tech through the application API.
+
+## How to run the tests in Docker
+
+Docker runs the suite in a Linux container. The image already contains Node.js, the project dependencies, and the Playwright browsers. Install [Docker Desktop](https://www.docker.com/products/docker-desktop/) and start it before the commands below.
+
+Run every command from the project root. `--env-file .env` passes `BASE_URL` and the optional `LOG_LEVEL` into the container. The image also sets `BASE_URL=https://huntd.tech` and `CI=true`. With `CI=true` Playwright uses one worker and retries a failed test twice.
+
+Build the image. The first build downloads the Playwright image, so it takes longer than the next ones.
+
+```bash
+docker build -t huntd-tests .
+```
+
+Run every test. `--rm` removes the container when the run finishes. The image stays, so the next run uses the same build.
+
+`--init` and `--ipc=host` are needed because the tests launch Chromium. `--init` collects browser processes after they exit, so they do not keep hanging in the container. `--ipc=host` shares the computer's memory with the container. By default a container gets 64 MB of that memory, and Chromium often crashes when it runs out.
+
+```bash
+docker run --rm --init --ipc=host --env-file .env huntd-tests
+```
+
+Smoke tests and negative tests. A command written after the image name is what the container runs.
+
+```bash
+docker run --rm --init --ipc=host --env-file .env huntd-tests npm run test:smoke
+docker run --rm --init --ipc=host --env-file .env huntd-tests npm run test:negative
+```
+
+Run one file:
+
+```bash
+docker run --rm --init --ipc=host --env-file .env huntd-tests npx playwright test tests/ui/auth/signIn/successfulSignIn.spec.js
+```
+
+After a change in tests or dependencies, build the image again:
+
+```bash
+docker build -t huntd-tests .
+```
+
+The container uses the files copied during the build.
+
+### Open a shell inside the container
+
+This starts the container and attaches your terminal to a bash prompt in `/app`. The prompt waits for a command.
+
+```bash
+docker run --rm -it --init --ipc=host --env-file .env huntd-tests bash
+```
+
+`-it` keeps the session interactive. From that prompt the project commands run the same way as on the host. Dependencies and browsers are already installed.
+
+```bash
+npx playwright test
+npm run test:smoke
+npm run test:negative
+npx playwright test tests/ui/auth/signIn/successfulSignIn.spec.js
+```
+
+`npm run test:ui` stays on the host. Playwright UI mode needs a desktop display, and the container runs the browsers headless.
+
+Leave the shell with:
+
+```bash
+exit
+```
+
+### Save Docker reports on the host
+
+A Docker run writes `playwright-report` and `allure-results` inside the container. These mounts copy both folders into the project directory. Create the folders before the run.
+
+```bash
+mkdir -p playwright-report allure-results
+docker run --rm --init --ipc=host --env-file .env \
+  -v "$(pwd)/playwright-report:/app/playwright-report" \
+  -v "$(pwd)/allure-results:/app/allure-results" \
+  huntd-tests
+```
+
+On Git Bash for Windows, prefix the `docker run` line with `MSYS_NO_PATHCONV=1`. Git Bash otherwise rewrites the container paths.
+
+Open the saved folders with the commands in the next section. `npx playwright show-report` and `allure serve` run on the host, where a browser can open.
 
 ## How to generate report
 

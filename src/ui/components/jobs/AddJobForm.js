@@ -1,6 +1,7 @@
 import { BaseComponent } from '../BaseComponent';
 import { JOB_ERROR, JOB_REVIEW } from '../../../common/testData/jobPost';
 import { expect } from '@playwright/test';
+import { FormComposite, TextField } from '../composite/FormPart';
 
 /** Форма Add job manualy внутри модалки Post a job. */
 export class AddJobForm extends BaseComponent {
@@ -9,6 +10,7 @@ export class AddJobForm extends BaseComponent {
   #link;
   #contact;
   #submit;
+  #fields;
 
   constructor(page, userId) {
     super(page, userId);
@@ -17,6 +19,10 @@ export class AddJobForm extends BaseComponent {
     this.#modal = page.locator('[class*=modalWrapper]').filter({ has: this.#heading });
     this.#link = this.#modal.getByLabel('Job details');
     this.#contact = this.#modal.getByLabel('Contact information');
+    this.#fields = new FormComposite([
+      new TextField(this.#link, 'link'),
+      new TextField(this.#contact, 'contact'),
+    ]);
     this.#submit = this.#modal.getByRole('button', { name: 'Post a job', exact: true });
   }
 
@@ -24,16 +30,14 @@ export class AddJobForm extends BaseComponent {
     await this.step('Assert manual job form is visible', async () => {
       await expect(this.#heading).toBeVisible();
       await expect(this.#modal.getByText('Leave job details and we will contact you soon.')).toBeVisible();
-      await expect(this.#link).toBeVisible();
-      await expect(this.#contact).toBeVisible();
+      await this.#fields.assertVisible();
       await expect(this.#submit).toBeVisible();
     });
   }
 
   async fill({ link, contact }) {
     await this.step('Fill job details and contact', async () => {
-      await this.#link.fill(link);
-      await this.#contact.fill(contact);
+      await this.#fields.fill({ link, contact });
     });
   }
 
