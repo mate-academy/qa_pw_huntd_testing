@@ -3,9 +3,10 @@ import { SelectField } from '../profile/SelectField';
 import { ROLES } from '../../../common/testData/candidateProfile';
 import { expect } from '@playwright/test';
 
-/* The candidate filter: role, technologies, experience, English, location.
-* The same block on /profile/perfect-candidate, /developers and /candidates.
-* The page on the list keeps a second copy of the form for a narrow screen, it is hidden.
+/**
+ * The candidate filter: role, technologies, experience, English, location.
+ * The same block on /profile/perfect-candidate, /developers and /candidates.
+ * The page on the list keeps a second copy of the form for a narrow screen, it is hidden.
 */
 export class CandidateSearchForm extends BaseComponent {
   #roles;
