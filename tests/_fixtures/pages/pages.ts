@@ -1,8 +1,8 @@
 /**
- * Page object для гостевого окна.
- * Все объекты делят встроенную фикстуру page: одна вкладка и никаких cookie.
- * Сценарий залогиненного пользователя берёт страницы из session, не отсюда.
- * Защищённая страница в этом окне уводит на /sign-in.
+ * Page objects for the guest window.
+ * All objects share the built-in page fixture: one tab and no cookies.
+ * The signed-in scenario takes pages from session, not from here.
+ * The protected page in this window redirects to /sign-in.
  */
 import { test as base } from '@playwright/test';
 import { SignUpPage } from '../../../src/ui/pages/auth/SignUpPage';
@@ -44,75 +44,75 @@ export const test = base.extend<{
   candidatesPage: CandidatesPage,
   accountSettingsPage: AccountSettingsPage,
 }>({
-  /** Страница регистрации /sign-up. */
+  // Registration page /sign-up.
   signUpPage: async ({ page }, use) => {
     await use(new SignUpPage(page));
   },
-  /** Страница входа /sign-in. */
+  // Sign-in page /sign-in.
   signInPage: async ({ page }, use) => {
     await use(new SignInPage(page));
   },
-  /** Страница восстановления пароля /forgot-password. */
+  // Forgot password page /forgot-password.
   forgotPasswordPage: async ({ page }, use) => {
     await use(new ForgotPasswordPage(page));
   },
-  /** Выбор роли кандидата или рекрутера /choose-profile. */
+  // Choose role page /choose-profile.
   chooseProfilePage: async ({ page }, use) => {
     await use(new ChooseProfilePage(page));
   },
-  /** Профиль кандидата /profile/candidate. Без cookie открывается sign-in. */
+  // Candidate profile page /profile/candidate. Opens sign-in without cookies.
   candidateProfilePage: async ({ page }, use) => {
     await use(new CandidateProfilePage(page));
   },
-  /** Ожидания кандидата /profile/candidate/job-expectations. Без cookie открывается sign-in. */
+  // Candidate expectations page /profile/candidate/job-expectations. Opens sign-in without cookies.
   jobExpectationsPage: async ({ page }, use) => {
     await use(new JobExpectationsPage(page));
   },
-  /** Опыт кандидата /profile/candidate/experience. Без cookie открывается sign-in. */
+  // Candidate experience page /profile/candidate/experience. Opens sign-in without cookies.
   experiencePage: async ({ page }, use) => {
     await use(new ExperiencePage(page));
   },
-  /** Bio кандидата /profile/candidate/bio. Без cookie открывается sign-in. */
+  // Candidate bio page /profile/candidate/bio. Opens sign-in without cookies.
   bioPage: async ({ page }, use) => {
     await use(new BioPage(page));
   },
-  /** Контакты кандидата /profile/contacts?preview=candidate. Без cookie открывается sign-in. */
+  // Candidate contacts page /profile/contacts?preview=candidate. Opens sign-in without cookies.
   contactsPage: async ({ page }, use) => {
     await use(new ContactsPage(page));
   },
-  /** Отзыв кандидата /profile/feedback?preview=candidate. Без cookie открывается sign-in. */
+  // Candidate feedback page /profile/feedback?preview=candidate. Opens sign-in without cookies.
   feedbackPage: async ({ page }, use) => {
     await use(new FeedbackPage(page));
   },
-  /** Превью кандидата /profile-preview/candidate. Без cookie открывается sign-in. */
+  // Candidate preview page /profile-preview/candidate. Opens sign-in without cookies.
   candidatePreviewPage: async ({ page }, use) => {
     await use(new CandidatePreviewPage(page));
   },
-  /** Профиль рекрутера /profile/recruiter. Без cookie открывается sign-in. */
+  // Recruiter profile page /profile/recruiter. Opens sign-in without cookies.
   recruiterProfilePage: async ({ page }, use) => {
     await use(new RecruiterProfilePage(page));
   },
-  /** Контакты рекрутера /profile/contacts?preview=recruiter. Без cookie открывается sign-in. */
+  // Recruiter contacts page /profile/contacts?preview=recruiter. Opens sign-in without cookies.
   recruiterContactsPage: async ({ page }, use) => {
     await use(new RecruiterContactsPage(page));
   },
-  /** Фильтры рекрутера /profile/perfect-candidate. Без cookie открывается sign-in. */
+  // Recruiter perfect candidate page /profile/perfect-candidate. Opens sign-in without cookies.
   perfectCandidatePage: async ({ page }, use) => {
     await use(new PerfectCandidatePage(page));
   },
-  /** Превью рекрутера /profile-preview/recruiter. Без cookie открывается sign-in. */
+  // Recruiter preview page /profile-preview/recruiter. Opens sign-in without cookies.
   recruiterPreviewPage: async ({ page }, use) => {
     await use(new RecruiterPreviewPage(page));
   },
-  /** Список кандидатов направления /developers/:slug. Открывается гостю. */
+  // Developers page /developers/:slug. Opens for the guest.
   developersPage: async ({ page }, use) => {
     await use(new DevelopersPage(page));
   },
-  /** Список /candidates. Гостю фильтр закрыт. */
+  // Candidates page /candidates. The guest's filter is closed.
   candidatesPage: async ({ page }, use) => {
     await use(new CandidatesPage(page));
   },
-  /** Настройки аккаунта /settings/social-profiles. Без cookie открывается sign-in. */
+  // Account settings page /settings/social-profiles. Opens sign-in without cookies.
   accountSettingsPage: async ({ page }, use) => {
     await use(new AccountSettingsPage(page));
   },

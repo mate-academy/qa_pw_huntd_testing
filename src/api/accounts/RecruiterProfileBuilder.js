@@ -24,12 +24,6 @@ const STEPS = [
 
 const SECTIONS = STEPS.map((step) => step.name);
 
-/**
- * Собирает профиль рекрутера поверх уже зарегистрированного пользователя.
- * without пропускает шаги, only оставляет только перечисленные.
- * with заменяет поля шага, например { company: { companyName } }.
- * Активация требует контакты: без них сайт не ставит статус ACTIVE.
- */
 export class RecruiterProfileBuilder extends ProfileBuilder {
   constructor(user) {
     super(user, SECTIONS, 'recruiter');

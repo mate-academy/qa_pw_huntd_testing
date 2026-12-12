@@ -22,7 +22,7 @@ export class JobsPage extends BasePage {
     const heading = page.locator('[class*=Vacancies_heading]');
 
     this.#postJob = heading.getByRole('button', { name: 'Post a job', exact: true });
-    // Надпись на сайте с опечаткой: manualy.
+    // The site has a typo: manualy.
     this.#addManually = heading.getByRole('button', { name: 'Add job manualy', exact: true });
     this.#topCompanies = page.getByRole('link', { name: 'Top companies', exact: true });
     this.#cards = page.locator('[class*=VacancyCard_position]');
@@ -71,7 +71,7 @@ export class JobsPage extends BasePage {
     });
   }
 
-  // Клик по категории шлёт vacancies дважды: первый ответ сбрасывает переход на /jobs/:slug.
+  // Clicking on the category sends vacancies twice: the first response resets the transition to /jobs/:slug.
   #categoryJobs(keywords) {
     return new Promise((resolve) => {
       const onResponse = async (incoming) => {
@@ -85,7 +85,7 @@ export class JobsPage extends BasePage {
           this.page.off('response', onResponse);
           resolve(body);
         } catch {
-          // Тело ответа, после которого страница ушла дальше, уже недоступно.
+          // The response body, after which the page went further, is no longer available.
         }
       };
 

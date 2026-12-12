@@ -1,4 +1,4 @@
-/** Открыть отзыв, выбрать оценку, дописать комментарий и отправить. */
+// Open the feedback, select a score, write a comment and send.
 export async function sendFeedback(feedback, { score, comment }) {
   await feedback.open();
   await feedback.form.selectScore(score);

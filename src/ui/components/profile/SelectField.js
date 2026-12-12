@@ -3,8 +3,8 @@ import { graphqlBody } from '../../../api/constants/queries/graphqlRequest';
 import { expect } from '@playwright/test';
 
 /**
- * Выпадающий список профиля: роли, технологии, опыт, английский.
- * Плюс справа от поля ролей остаётся доступным, когда подсказка перекрывает само поле.
+ * The dropdown list of the profile: roles, technologies, experience, English.
+ * The plus on the right of the roles field remains available when the hint covers the field itself.
  */
 export class SelectField extends BaseComponent {
   #root;
@@ -16,7 +16,7 @@ export class SelectField extends BaseComponent {
 
     this.#root = root.locator(`[for="${inputId}"]`).locator('..');
     this.#input = root.locator(`#${inputId}`);
-    // Меню react-select рисуется вне формы.
+    // The react-select menu is drawn outside the form.
     this.#menu = page.locator('.select__menu');
   }
 

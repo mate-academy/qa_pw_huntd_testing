@@ -1,9 +1,12 @@
 import { LABEL, mark, test } from '../../../_fixtures/index';
-import { AccountFactory } from '../../../../src/api/accounts/AccountFactory';
 import { CandidateProfileApi } from '../../../../src/api/CandidateProfileApi';
 
-test('A filled profile stays draft until it is sent to review', mark(LABEL.smoke), async () => {
-  const user = await AccountFactory.candidate();
+test.use({ users: ['candidate'] });
+
+test('A filled profile stays draft until it is sent to review', mark(LABEL.smoke), async ({
+  accounts,
+}) => {
+  const [user] = accounts;
 
   await CandidateProfileApi.withStorage(user.storageState, async (api) => {
     api.assertDraft(await api.latest());
@@ -15,8 +18,10 @@ test('A filled profile stays draft until it is sent to review', mark(LABEL.smoke
   });
 });
 
-test('Deactivation sets inactive, and sending to review brings it back', mark(LABEL.smoke), async () => {
-  const user = await AccountFactory.candidate();
+test('Deactivation sets inactive, and sending to review brings it back', mark(LABEL.smoke), async ({
+  accounts,
+}) => {
+  const [user] = accounts;
 
   await CandidateProfileApi.withStorage(user.storageState, async (api) => {
     api.assertOnReview(await api.sendToReview());

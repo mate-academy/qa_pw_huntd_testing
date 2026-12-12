@@ -1,7 +1,7 @@
 import { BasePage } from '../BasePage';
 import { expect } from '@playwright/test';
 
-/** Публичная страница кандидата. Если чат уже есть, Send message открывает его в новом окне. */
+// Public candidate page. If a chat already exists, Send message opens it in a new window. 
 export class CandidatePublicPage extends BasePage {
   #sendMessage;
   #connectionForm;

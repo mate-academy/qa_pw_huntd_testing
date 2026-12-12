@@ -1,5 +1,3 @@
-// Ссылки колонки Hire Web3 Developer. role и technologies — то, что сайт сам подставляет в фильтр.
-// Defi и Nft ставят только Web3. Smart Contract ставит Solidity, без отдельной роли.
 export const HIRE_DIRECTIONS = [
   {
     link: 'Hire Backend Web3 Developer',

@@ -27,7 +27,7 @@ test('A narrower filter does not raise the amount', mark(LABEL.normalPositive), 
 
   expect(narrow).toBeLessThanOrEqual(broad);
 
-  // Снятие технологии не шлёт новый запрос: страница показывает уже проверенное число.
+  // Removing a technology sends no new request: the page shows the already checked count.
   await perfect.form.removeTechnology(NARROW_TECHNOLOGY);
   await perfect.assertAmountShown(broad);
 });

@@ -43,12 +43,6 @@ const STEPS = [
 
 const SECTIONS = STEPS.map((step) => step.name);
 
-/**
- * Собирает профиль кандидата поверх уже зарегистрированного пользователя.
- * without пропускает шаги, only оставляет только перечисленные.
- * with заменяет поля шага, например { bio: { achievements } }.
- * Место работы требует профиль: его создаёт Role, Expectations или Bio.
- */
 export class CandidateProfileBuilder extends ProfileBuilder {
   constructor(user) {
     super(user, SECTIONS, 'candidate');

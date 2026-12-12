@@ -1,7 +1,7 @@
 /**
- * Служебные фикстуры отчёта. Тест их не запрашивает:
- * auto: true запускает infoTestLog и addAllureTestHierarchy для каждого теста.
- * logger создаётся один раз на воркер и переиспользуется этими двумя фикстурами.
+ * Reporting fixtures. Tests do not request them:
+ * auto: true runs infoTestLog and addAllureTestHierarchy for every test.
+ * logger is created once per worker and shared by these two fixtures.
  */
 import { test as base } from '@playwright/test';
 import * as allure from 'allure-js-commons';
@@ -17,14 +17,12 @@ export const test = base.extend<
     logger: Logger,
   }
 >({
-  /** Один логгер на воркер. Уровень берётся из LOG_LEVEL. */
   logger: [
     async ({}, use) => {
       await use(new Logger(process.env.LOG_LEVEL));
     },
     { scope: 'worker' },
   ],
-  /** Пишет путь спеки в лог перед тестом и после него. */
   infoTestLog: [
     async ({ logger }, use, testInfo) => {
       const normalizedFile = testInfo.file.replace(/\\/g, '/');
@@ -37,10 +35,6 @@ export const test = base.extend<
     },
     { auto: true },
   ],
-  /**
-   * Раскладывает спеку по дереву Allure.
-   * tests/ui/profile/recruiter/companyDetails.spec.js становится Ui / Profile / Recruiter.
-   */
   addAllureTestHierarchy: [
     async ({ logger }, use, testInfo) => {
       const [parentSuite, suite, subSuite] = parseTestTreeHierarchy(testInfo.file, logger);

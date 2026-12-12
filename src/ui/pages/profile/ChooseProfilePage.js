@@ -12,7 +12,7 @@ export class ChooseProfilePage extends BasePage {
     super(page, userId);
 
     this._url = PAGES.chooseProfile;
-    // На этом шаге сайт не показывает шапку: только карточки роли и футер.
+    // On this step the site does not show the header: only the role cards and the footer.
     this.footer = new Footer(page, userId);
 
     this.#title = page.getByRole('heading', { name: 'I am...', exact: true });

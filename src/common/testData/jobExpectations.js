@@ -32,7 +32,7 @@ export const PERIOD = {
   monthly: 'Monthly',
 };
 
-// Годовая сумма на сайте хранится как месячная: 2400/12 = 200, 216000/12 = 18000.
+// The annual sum on the site is stored as monthly: 2400/12 = 200, 216000/12 = 18000.
 export const SALARY_LIMIT = {
   annual: {
     min: 2400,
@@ -56,7 +56,6 @@ export function formatSalary(amount) {
   return String(amount).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 }
 
-// Превью показывает месячную сумму и годовую коротко: 200 → $2.4k ($200 / month).
 export function formatPreviewSalary(monthly) {
   const thousands = (monthly * 12) / 1000;
   const compact = String(thousands).replace(/\.0$/, '');

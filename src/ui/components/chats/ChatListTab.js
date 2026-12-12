@@ -6,8 +6,8 @@ import { MESSAGE_PLACEHOLDER } from '../../../common/testData/chat';
 const NO_MESSAGES = 'No messages yet';
 
 /**
- * Вкладка списка чатов: All или Archive.
- * Список на странице один, вкладка только переключает его.
+ * The chat list tab: All or Archive.
+ * The list on the page is one, the tab only switches it.
  */
 export class ChatListTab extends BaseComponent {
   #name;
@@ -96,8 +96,8 @@ export class ChatListTab extends BaseComponent {
   }
 
   /**
-   * Повторный выбор вкладки обновляет список.
-   * Иначе открытый чат остаётся в All после архива.
+   * Re-selecting the tab updates the list.
+   * Otherwise, the open chat remains in All after archiving.
    */
   async #show() {
     await this.#tab.click();

@@ -137,18 +137,21 @@ test.describe('Negative registration API', () => {
   }) => {
     const firstContext = await playwright.request.newContext();
     const secondContext = await playwright.request.newContext();
-    const firstApi = new SignUpApi(firstContext);
-    const secondApi = new SignUpApi(secondContext);
-
-    const created = await firstApi.signUp(newUser);
-    const duplicate = await secondApi.signUp(newUser);
-
-    await firstContext.dispose();
-    await secondContext.dispose();
-
-    expect(created.body.data.signUp.email).toBe(newUser.email);
-    expect(duplicate.body.data?.signUp ?? null).toBeNull();
-    expect(duplicate.body.errors[0].message).toContain('register_email_already_taken');
+  
+    try {
+      const firstApi = new SignUpApi(firstContext);
+      const secondApi = new SignUpApi(secondContext);
+  
+      const created = await firstApi.signUp(newUser);
+      const duplicate = await secondApi.signUp(newUser);
+  
+      expect(created.body.data.signUp.email).toBe(newUser.email);
+      expect(duplicate.body.data?.signUp ?? null).toBeNull();
+      expect(duplicate.body.errors[0].message).toContain('register_email_already_taken');
+    } finally {
+      await firstContext.dispose();
+      await secondContext.dispose();
+    }
   });
 
   for (const { password, title } of INVALID_PASSWORDS) {

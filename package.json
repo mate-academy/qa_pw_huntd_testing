@@ -4,11 +4,14 @@
   "description": "To see the description of the task assignment [follow the link](https://github.com/mate-academy/qa_pw_huntd_testing/blob/main/TaskDescription.md).",
   "main": "index.js",
   "scripts": {
-    "test:ui": "playwright test --ui",
-    "test:allurerm": "node -e \"require('fs').rmSync('allure-results',{recursive:true,force:true})\" && playwright test & allure serve allure-results",
-    "test:allure": "playwright test & allure serve allure-results",
+    "test": "playwright test",
+    "test:ui-mode": "playwright test --ui",
     "test:smoke": "playwright test --grep @smoke",
-    "test:negative": "playwright test --grep @negative"
+    "test:negative": "playwright test --grep @negative",
+    "test:api": "playwright test tests/api",
+    "test:ui": "playwright test tests/ui",
+    "allure:clean": "node -e \"require('fs').rmSync('allure-results',{recursive:true,force:true})\"",
+    "allure:serve": "allure serve allure-results"
   },
   "repository": {
     "type": "git",

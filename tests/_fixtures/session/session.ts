@@ -1,13 +1,13 @@
 /**
- * Залогиненные окна.
- * Встроенная фикстура page cookie пользователя не имеет, поэтому здесь
- * открывается свой контекст со storageState после регистрации.
- * browser.newContext сам берёт use проекта: baseURL, viewport и остальные
- * настройки контекста. В newContext передаётся только storageState.
+ * Signed-in windows.
+ * The built-in page fixture does not have a user's cookie, so here
+ * opens its own context with storageState after registration.
+ * browser.newContext takes use from the project: baseURL, viewport and other
+ * context settings. Only storageState is passed to newContext.
  *
- * Сессия не знает список страниц. Класс окна лежит в UserSession.js:
- * тест берёт страницу через session.at(PageClass).
- * Какой аккаунт сидит в окне, решает список users:
+ * The session does not know the list of pages. The window class lies in UserSession.js:
+ * the test takes the page through session.at(PageClass).
+ * Which account is in the window, decides the list of users:
  * registered, candidate, candidateDraft, recruiterDraft, recruiter, candidateRecruiter.
  */
 import { test as base } from '@playwright/test';
@@ -19,15 +19,13 @@ export const test = base.extend<{
   sessions: Session[],
   accounts: AccountUser[],
 }>({
-  /** Первое окно из sessions. Для теста, которому нужен один залогиненный пользователь. */
+  // First window from sessions. For a test that needs one signed-in user.
   session: async ({ sessions }, use) => {
     await use(sessions[0]);
   },
-  /**
-   * По окну на каждый аккаунт из accounts.
-   * Вид аккаунта задаётся списком users в тесте.
-   * Окна закрываются после теста, в том числе если тест упал.
-   */
+  // For each account in accounts, by window.
+  // The account kind is set by the list of users in the test.
+  // Windows are closed after the test, including if the test failed.
   sessions: async ({ browser, accounts }, use) => {
     const contexts = [];
 

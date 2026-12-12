@@ -4,7 +4,7 @@ import { HEADER_ROLE } from '../../components/header/AuthorizedHeader';
 import { PAGES } from '../../constants/pageRoutes';
 import { expect } from '@playwright/test';
 
-/** Настройки аккаунта. Соцсети и смена пароля одинаковы для всех залогиненных ролей. */
+// Account settings. Social profiles and password change are the same for all logged in roles.
 export class AccountSettingsPage extends BasePage {
   #title;
   #intro;

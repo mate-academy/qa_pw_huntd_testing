@@ -7,7 +7,7 @@ export const CANDIDATE_SIGN_IN_FROM = '/profile/candidate';
 
 export const CANDIDATE_STEP_NOTE = 'Hiring managers filter engineers based on this information';
 
-/** Общий каркас шага кандидата: шапка, заголовок, активный шаг и редирект гостя. */
+// Common candidate step frame: header, title, active step and guest redirect.
 export class CandidateStepPage extends BasePage {
   #title;
   #note;

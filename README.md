@@ -74,7 +74,7 @@ The suite signs up new users on https://huntd.tech through the application API.
 
 Docker runs the suite in a Linux container. The image already contains Node.js, the project dependencies, and the Playwright browsers. Install [Docker Desktop](https://www.docker.com/products/docker-desktop/) and start it before the commands below.
 
-Run every command from the project root. `--env-file .env` passes `BASE_URL` and the optional `LOG_LEVEL` into the container. The image also sets `BASE_URL=https://huntd.tech` and `CI=true`. With `CI=true` Playwright uses one worker and retries a failed test twice.
+Run every command from the project root. `--env-file .env` passes `BASE_URL` and the optional `LOG_LEVEL` into the container. The image also sets `BASE_URL=https://huntd.tech` and `CI=true`. With `CI=true` Playwright uses four workers and retries a failed test twice.
 
 Build the image. The first build downloads the Playwright image, so it takes longer than the next ones.
 

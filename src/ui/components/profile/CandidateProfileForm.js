@@ -139,8 +139,8 @@ export class CandidateProfileForm extends BaseComponent {
   }
 
   /**
-   * Клик сразу за кареткой выбранной роли.
-   * Само поле ввода после выбора сжимается до пары пикселей.
+   * Click immediately after the selected role.
+   * The input field after selection is compressed to a couple of pixels.
    */
   async clickBesideSelectedRole() {
     await this.step('Click next to the selected role', async () => {

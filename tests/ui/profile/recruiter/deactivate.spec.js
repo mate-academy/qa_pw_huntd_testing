@@ -2,7 +2,7 @@ import { LABEL, mark, test } from '../../../_fixtures/index';
 import { CandidatesPage } from '../../../../src/ui/pages/candidates/CandidatesPage';
 import { RecruiterPreviewPage } from '../../../../src/ui/pages/profile/RecruiterPreviewPage';
 
-// Деактивация снимает ACTIVE. Новое письмо не открывается: сайт просит активировать профиль.
+// Deactivation removes ACTIVE. A new message does not open: the site asks to activate the profile.
 test.describe.configure({ timeout: 120_000 });
 test.use({ users: ['recruiter'] });
 

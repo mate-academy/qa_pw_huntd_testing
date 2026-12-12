@@ -1,4 +1,4 @@
-/** Открыть страницу, выйти и проверить, что повторное открытие ведёт на вход. */
+// Open the page, sign out and check that the repeated opening leads to the sign in.
 export async function signOut(screen) {
   await screen.open();
   await screen.assertOpened();

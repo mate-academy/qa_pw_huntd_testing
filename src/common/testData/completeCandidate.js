@@ -25,10 +25,10 @@ const EMPLOYMENT_LABEL = {
 };
 
 /**
- * Свежий набор данных полного кандидата.
- * Почта и пароль сюда не входят: их каждый раз создаёт UserBuilder.
- * overrides заменяет поля шага: { bio: { achievements: '...' } }.
- * request уходит в API, saved остаётся на пользователе для проверок превью.
+ * A fresh set of complete candidate data.
+ * Email and password do not go here: they are created by UserBuilder each time.
+ * overrides replaces the step fields: { bio: { achievements: '...' } }.
+ * request goes to API, saved remains on the user for preview checks.
  */
 export function buildCompleteCandidate(overrides = {}) {
   const roleRequest = {

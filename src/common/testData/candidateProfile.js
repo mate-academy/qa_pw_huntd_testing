@@ -19,7 +19,6 @@ export const ROLE = {
   mobile: 'MOBILE',
 };
 
-// Следующий скилл после заполненного поля. Поиск возвращает его точным совпадением.
 export const EXTRA_SKILL = 'AWS';
 
 export const ROLE_ID = {
@@ -56,7 +55,6 @@ export const SKILL_ID = {
   unknown: 999999,
 };
 
-// Имя и id в одной записи. Первые 5 — минимум, 15 — максимум, 16-й — за границей.
 const SKILL_CATALOG = [
   { name: 'JavaScript', id: SKILL_ID.javaScript },
   { name: 'TypeScript', id: SKILL_ID.typeScript },

@@ -5,11 +5,6 @@ import { DEFAULT_COMPANY } from '../../common/testData/recruiterCompany';
 import { CandidateProfileBuilder } from './CandidateProfileBuilder';
 import { RecruiterProfileBuilder } from './RecruiterProfileBuilder';
 
-/**
- * Фабрика аккаунтов.
- * create(kind, options) выбирает способ. Каждый способ сам регистрирует нового пользователя
- * и дописывает только свои данные. Состояния у фабрики нет.
- */
 export class AccountFactory {
   static async create(kind, options = {}) {
     const create = CREATORS[kind];
@@ -21,7 +16,6 @@ export class AccountFactory {
     return create(options);
   }
 
-  /** Только signUp и cookie. Профиль пустой. */
   static async registered() {
     const user = new UserBuilder().build();
     const context = await apiRequest.newContext();
@@ -47,11 +41,6 @@ export class AccountFactory {
     }
   }
 
-  /**
-   * Регистрация плюс шаги профиля.
-   * options.without пропускает шаги, options.only оставляет только их.
-   * options.with заменяет поля шага.
-   */
   static async candidate(options = {}) {
     const user = await AccountFactory.registered();
     const builder = new CandidateProfileBuilder(user);
@@ -71,10 +60,6 @@ export class AccountFactory {
     return builder.create();
   }
 
-  /**
-   * Кандидат только с Bio. Сайт отвечает статусом DRAFT, Experience после этого показывает форму.
-   * achievements заменяет текст достижений.
-   */
   static async candidateDraft(achievements) {
     const user = await AccountFactory.candidate({
       only: ['bio'],
@@ -84,24 +69,18 @@ export class AccountFactory {
     return { ...user, kind: 'candidateDraft', achievements: user.bio.achievements };
   }
 
-  /** Регистрация плюс роль и компания. Профиль рекрутера остаётся DRAFT. */
   static async recruiterDraft(company = DEFAULT_COMPANY) {
     const user = await AccountFactory.registered();
 
     return new RecruiterProfileBuilder(user).only(['company']).with({ company }).create();
   }
 
-  /** Регистрация, компания, контакты и sendRecruiterProfileToReview. Статус ACTIVE. */
   static async recruiter(company = DEFAULT_COMPANY) {
     const user = await AccountFactory.registered();
 
     return new RecruiterProfileBuilder(user).with({ company }).create();
   }
 
-  /**
-   * Один аккаунт с полным профилем кандидата и активным профилем рекрутера.
-   * Контакты общие: их пишет кандидат, рекрутер сохраняет те же ещё раз и затем активируется.
-   */
   static async candidateRecruiter(company) {
     const registered = await AccountFactory.registered();
     const candidate = await new CandidateProfileBuilder(registered).create();

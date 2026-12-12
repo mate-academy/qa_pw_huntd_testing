@@ -3,7 +3,7 @@ import { JOB_ERROR, JOB_REVIEW } from '../../../common/testData/jobPost';
 import { expect } from '@playwright/test';
 import { FormComposite, TextField } from '../composite/FormPart';
 
-/** Форма Add job manualy внутри модалки Post a job. */
+// The Add job manually form inside the Post a job modal.
 export class AddJobForm extends BaseComponent {
   #heading;
   #modal;

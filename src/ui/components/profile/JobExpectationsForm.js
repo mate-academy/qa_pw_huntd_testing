@@ -212,7 +212,7 @@ export class JobExpectationsForm extends BaseComponent {
 
   async #toggleEmployment(value) {
     const input = this.#employment(value);
-    // Первый клик иногда съедает гидратация. Повторный — только если галочка не изменилась.
+    // The first click sometimes consumes hydration. The second is only if the checkbox has not changed.
     await this.#profileTitle.waitFor();
     const before = await input.isChecked();
     await input.evaluate((el) => el.click());

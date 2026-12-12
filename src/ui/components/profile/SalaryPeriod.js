@@ -1,7 +1,7 @@
 import { BaseComponent } from '../BaseComponent';
 import { expect } from '@playwright/test';
 
-/** Переключатель Annual / Monthly на ожиданиях кандидата и на фильтрах рекрутера. */
+// The Annual / Monthly switcher on the candidate's expectations and the recruiter's filters.
 export class SalaryPeriod extends BaseComponent {
   #button(name) {
     return this.page.getByRole('button', { name, exact: true });

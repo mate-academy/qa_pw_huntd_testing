@@ -3,7 +3,7 @@ import { SalaryPeriod } from './SalaryPeriod';
 import { SALARY_RANGE, TIMEZONE_RANGE } from '../../../common/testData/perfectCandidate';
 import { expect } from '@playwright/test';
 
-/** Фильтр первого поиска рекрутера: общие поля кандидата плюс зарплата и кнопка Next. */
+// The first recruiter search filter: common candidate fields plus salary and Next button.
 export class PerfectCandidateForm extends CandidateSearchForm {
   #period;
   #salaryRange;

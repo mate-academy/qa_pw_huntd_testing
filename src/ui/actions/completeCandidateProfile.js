@@ -1,6 +1,6 @@
 import { CandidateProfileFacade } from '../facades/CandidateProfileFacade';
 
-/** Пройти все шаги кандидата от Role до отзыва. В конце открыто превью. */
+// Complete all candidate steps from Role to feedback. The preview is open at the end.
 export async function completeCandidateProfile(session) {
   return new CandidateProfileFacade(session).complete();
 }

@@ -1,4 +1,4 @@
 import { BasePage } from '../BasePage';
 
-/** Общий каркас превью профиля. Гостя уводит на вход проверка BasePage. */
+// Common profile preview frame. The guest is redirected to the sign in page and checked by BasePage.
 export class PreviewPage extends BasePage {}

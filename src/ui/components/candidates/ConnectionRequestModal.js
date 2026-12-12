@@ -53,8 +53,8 @@ export class ConnectionRequestModal extends BaseComponent {
   }
 
   /**
-   * Активный рекрутер может набрать текст.
-   * Сообщение не отправляется: запрос создал бы настоящий чат.
+   * An active recruiter can write text.
+   * The message is not sent: the request would create a real chat.
    */
   async assertComposer() {
     await this.step('Assert a connection message can be written', async () => {
@@ -73,7 +73,7 @@ export class ConnectionRequestModal extends BaseComponent {
     });
   }
 
-  /** Создаёт чат и кладёт в него текст. Пустое сообщение сайт не отправляет. */
+  // Create a chat and put the text in it. The site does not send an empty message.
   async send(message) {
     await this.step('Send a connection message', async () => {
       await this.#message.fill(message);

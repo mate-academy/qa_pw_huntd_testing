@@ -23,7 +23,6 @@ test('A filled profile shows in review, then inactive, then in review again', ma
 
   await CandidateProfileApi.withStorage(session.user.storageState, async (api) => {
     api.assertOnReview(await api.latest());
-    // Кнопка Deactivate profile есть только у статуса active. Из in review статус снимает мутация.
     api.assertDeactivated(await api.deactivate());
     api.assertInactive(await api.latest());
   });

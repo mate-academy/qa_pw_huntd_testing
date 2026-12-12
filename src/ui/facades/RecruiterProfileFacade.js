@@ -3,7 +3,7 @@ import { RecruiterContactsPage } from '../pages/profile/RecruiterContactsPage';
 import { PerfectCandidatePage } from '../pages/profile/PerfectCandidatePage';
 import { buildCompleteRecruiter } from '../../common/testData/completeRecruiter';
 
-/** Фасад: компания, контакты и экран идеального кандидата за одним объектом. */
+// The facade: company, contacts and the perfect candidate screen for one object.
 export class RecruiterProfileFacade {
   #session;
 
@@ -11,7 +11,7 @@ export class RecruiterProfileFacade {
     this.#session = session;
   }
 
-  /** Заполнить компанию и контакты. Куда сайт откроет дальше, решает вызывающий тест. */
+  // Fill the company and contacts. Where the site will open next, the calling test decides.
   async fill() {
     const filled = buildCompleteRecruiter();
     const profile = this.#session.at(RecruiterProfilePage);
@@ -29,7 +29,7 @@ export class RecruiterProfileFacade {
     return filled;
   }
 
-  /** Дойти до экрана идеального кандидата. */
+  // Go to the perfect candidate screen.
   async complete() {
     const filled = await this.fill();
 

@@ -3,7 +3,7 @@ import { CandidateSearchForm } from '../../components/candidates/CandidateSearch
 import { ConnectionRequestModal } from '../../components/candidates/ConnectionRequestModal';
 import { expect } from '@playwright/test';
 
-// Апостроф в тексте сайта — типографский.
+// Apostrophe in the text of the site — typographical.
 const SIGN_UP_WALL = 'Oops! Seems you haven’t signed up';
 const CARD = 'xpath=ancestor::*[@role="button"][1]';
 
@@ -15,11 +15,11 @@ function candidateName(root) {
   return root.getByRole('heading', { level: 2 });
 }
 
-/**
- * Список кандидатов: /developers, /developers/:slug и /candidates.
- * Гость видит фильтр, но менять его нельзя. Карточки и Start chat есть на странице направления.
- * Пустой /developers у залогиненного пользователя сам открывает /candidates.
- */
+/** 
+ * The candidate list: /developers, /developers/:slug and /candidates.
+ * The guest sees the filter, but cannot change it. The cards and Start chat are on the direction page.
+ * The empty /developers opens /candidates for a logged in user.
+*/
 export class CandidateListPage extends BasePage {
   #startChat;
   #names;

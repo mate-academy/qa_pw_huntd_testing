@@ -1,7 +1,7 @@
 import { CandidatesPage } from '../pages/candidates/CandidatesPage';
 import { ChatsPage } from '../pages/chats/ChatsPage';
 
-/** Фасад: список кандидатов, окно первого письма и страница чатов. */
+// The facade: the list of candidates, the first message window and the chat page.
 export class ChatFacade {
   #session;
 
@@ -9,7 +9,7 @@ export class ChatFacade {
     this.#session = session;
   }
 
-  /** Написать первое сообщение первому кандидату в списке. Своему профилю сайт писать не даёт. */
+  // Write the first message to the first candidate in the list. The site does not allow writing to its own profile.
   async messageFirst(message) {
     const candidates = this.#session.at(CandidatesPage);
 
@@ -22,7 +22,7 @@ export class ChatFacade {
     return name;
   }
 
-  /** Написать одно и то же сообщение первым кандидатам, у которых ещё нет чата. */
+  // Write the same message to the first candidates, who do not have a chat yet.
   async messageMany(message, count) {
     const candidates = this.#session.at(CandidatesPage);
 
@@ -42,7 +42,7 @@ export class ChatFacade {
     return names;
   }
 
-  /** Написать первому кандидату и открыть этот чат. */
+  // Write to the first candidate and open this chat.
   async openFirst(message) {
     const name = await this.messageFirst(message);
     const chats = this.#session.at(ChatsPage);

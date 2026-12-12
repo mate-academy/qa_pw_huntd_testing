@@ -42,8 +42,8 @@ export class ReachOutForm extends BaseComponent {
   }
 
   /**
-   * bulkSendMessage пишет всем найденным инженерам.
-   * Ответ подменяется, на сайт запрос не уходит.
+   * bulkSendMessage writes to all found engineers.
+   * The response is replaced, the request does not go to the site.
    */
   async sendGreeting({ message, title }) {
     return await this.step('Send a greeting to matching engineers', async () => {

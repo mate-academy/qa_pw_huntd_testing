@@ -1,8 +1,8 @@
 import { expect } from '@playwright/test';
 
 /**
- * Composite. Лист и ветка отвечают на одни и те же fill(data) и assertVisible().
- * Незаданное поле лист пропускает, поэтому частичная форма заполняется тем же вызовом.
+ * Composite. The list and the branch respond to the same fill(data) and assertVisible().
+ * An undefined field of the list is skipped, so a partial form is filled with the same call.
  */
 export class TextField {
   #input;

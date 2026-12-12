@@ -13,8 +13,8 @@ export class BaseApi {
   }
 
   /**
-   * Клиент с cookie уже открытого окна.
-   * Фикстура request этих cookie не видит.
+   * Client with cookies from the already opened window.
+   * The fixture request does not see these cookies.
    */
   static async withStorage(storageState, run) {
     return openStorage(storageState, (context) => run(new this(context)));

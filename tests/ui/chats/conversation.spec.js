@@ -9,8 +9,8 @@ import { SignInPage } from '../../../src/ui/pages/auth/SignInPage';
 import { RecruiterPreviewPage } from '../../../src/ui/pages/profile/RecruiterPreviewPage';
 import { CHAT_REPLY, CONNECTION_MESSAGE } from '../../../src/common/testData/chat';
 
-// Своему кандидату написать нельзя: запрос принимает только активный профиль.
-// Письмо уходит первому кандидату в списке.
+// A recruiter cannot message their own candidate: the request accepts only an active profile.
+// The message goes to the first candidate in the list.
 test.describe.configure({ timeout: 120_000 });
 
 test.describe('recruiter', () => {

@@ -5,7 +5,7 @@ const CANDIDATE_EMPTY = 'Here you will have conversations about hiring';
 const RECRUITER_EMPTY = "You've contacted 0 candidates. We recommend reaching out to at least 10 candidates to get started";
 const SEARCH_ENGINEERS = 'Search engineers';
 
-// Текст зависит от открытой роли. Аккаунт с двумя ролями открывается как кандидат.
+// The text depends on the opened role. An account with two roles opens as a candidate.
 const INBOXES = [
   {
     role: 'registered',

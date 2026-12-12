@@ -1,4 +1,4 @@
-/** Открыть восстановление пароля и отправить код. Без email уходит пустая форма. */
+// Open the password reset and send the code. Without email, an empty form is sent.
 export async function requestPasswordReset(forgotPasswordPage, email) {
   await forgotPasswordPage.open();
 

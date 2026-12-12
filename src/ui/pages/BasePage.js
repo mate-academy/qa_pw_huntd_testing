@@ -49,10 +49,6 @@ export class BasePage {
     });
   }
 
-  /**
-   * Гостя уводит на вход.
-   * _signInFrom — путь, который сайт кладёт в redirectUrl. Без него проверяется только сам параметр.
-   */
   async assertRedirectedToSignIn() {
     const suffix = this._signInFrom
       ? `${encodeURIComponent(encodeURIComponent(this._signInFrom))}$`

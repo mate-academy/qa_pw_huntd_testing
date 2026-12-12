@@ -9,7 +9,7 @@ test('Filling every page opens the final recruiter profile', mark(LABEL.smoke), 
 }) => {
   const filled = await completeRecruiterProfile(session);
 
-  // В шапке мастера нет перехода на превью: профиль открывается своей страницей.
+  // The wizard header has no preview link: the profile opens through its own page.
   const preview = session.at(RecruiterPreviewPage);
 
   await preview.open();

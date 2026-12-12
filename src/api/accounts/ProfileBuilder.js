@@ -1,7 +1,3 @@
-/**
- * Общий выбор шагов профиля: only, without и with.
- * only и without вместе запрещены: иначе without молча не работает.
- */
 export class ProfileBuilder {
   #user;
   #only = null;

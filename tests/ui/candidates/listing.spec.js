@@ -5,8 +5,8 @@ import { CandidatesPage } from '../../../src/ui/pages/candidates/CandidatesPage'
 
 const BACKEND = HIRE_DIRECTIONS.find((direction) => direction.slug === 'web3-backend');
 
-// list: на /developers и /candidates без направления карточки видны только полному кандидату
-// и аккаунту с двумя ролями. У рекрутера эти страницы падают, проверка всё равно ждёт список и письмо.
+// list: on /developers and /candidates without a direction, cards are visible only to a complete candidate
+// and to an account with both roles. For a recruiter these pages crash, the check still waits for the list and the message.
 const LOGGED_IN = [
   { name: 'registered', users: ['registered'], offer: 'create', list: false },
   { name: 'candidate draft', users: ['candidateDraft'], offer: 'create', list: false },

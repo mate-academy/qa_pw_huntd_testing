@@ -1,6 +1,6 @@
 import { ChatFacade } from '../facades/ChatFacade';
 
-/** Написать первому кандидату и открыть этот чат. */
+// Write the first message to the first candidate and open this chat.
 export async function openFirstConversation(session, message) {
   return new ChatFacade(session).openFirst(message);
 }

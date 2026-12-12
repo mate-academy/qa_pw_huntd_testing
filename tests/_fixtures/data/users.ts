@@ -1,19 +1,17 @@
 /**
- * Пользователи для теста.
- * newUser — только email и пароль, запрос на сайт не уходит.
- * accounts просит AccountFactory собрать аккаунты для session.
- * На объект попадают те значения, которые фабрика отправила на сайт.
+ * Test users.
+ * newUser is only an email and a password, nothing is sent to the site.
+ * accounts asks AccountFactory to create the accounts for session.
+ * Each account object keeps the values the factory sent to the site.
  *
- * Окно берёт готовый список accounts. Какие виды создать, задаёт тест:
+ * The test sets which kinds to create:
  * test.use({ users: ['candidateDraft'] })
  * test.use({ users: ['candidate', 'recruiterDraft'] })
  * test.use({ users: ['candidate'], candidateProfile: { without: ['experience'] } })
  * test.use({ users: ['candidateRecruiter'] })
- * Без настройки список — один registered. Полный candidate заполняет все шаги.
- * candidateProfile читает только candidate. Черновик кандидата, рекрутер и обе роли собираются своими методами.
+ * The default list is one registered user. candidateProfile applies to the candidate kind only.
  *
- * registeredUser нужен тестам входа: им нужен пароль, а окно этого аккаунта открывать нельзя.
- * Залогиненное окно берётся только из session.
+ * registeredUser is for sign-in tests: they need the password but must not open a signed-in window.
  */
 import { test as base } from '@playwright/test';
 import { UserBuilder } from '../../../src/common/testData/builder/UserBuilder';
@@ -33,26 +31,19 @@ export const test = base.extend<{
   users: UserKind[],
   candidateProfile: CandidateProfileOptions,
 }>({
-  /**
-   * Какие аккаунты создать для session, по порядку окон.
-   * test.use({ users: ['candidateDraft', 'recruiter'] })
-   */
+  // Account kinds for session.
   users: [['registered'], { option: true }],
-  /**
-   * Какие шаги кандидата оставить, пропустить или заменить.
-   * test.use({ candidateProfile: { without: ['bio'] } })
-   */
+  // Candidate steps to keep, skip or override: { without: ['bio'] }.
   candidateProfile: [{}, { option: true }],
-  
-  /** Случайные email и пароль. На сайт ничего не отправляется. */
+  // Random email and password. Nothing is sent to the site.
   newUser: async ({}, use) => {
     await use(new UserBuilder().build());
   },
-  /** Один зарегистрированный пользователь без профиля. Окно не открывается. */
+  // One registered user without a profile. The window is not opened.
   registeredUser: async ({}, use) => {
     await use(await AccountFactory.create('registered'));
   },
-  /** Список для session. Длина и виды берутся из users. */
+  // List for session. Length and kinds come from users.
   accounts: async ({ users, candidateProfile }, use) => {
     if (users.length === 0) {
       throw new Error('users must list at least one account');

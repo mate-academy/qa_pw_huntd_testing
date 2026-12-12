@@ -2,10 +2,10 @@ import { FIRST_NAME, LAST_NAME, LINKEDIN } from './candidateContacts';
 import { DEFAULT_COMPANY } from './recruiterCompany';
 
 /**
- * Свежий набор данных рекрутера: компания и контакты.
- * Почта и пароль сюда не входят: их каждый раз создаёт UserBuilder.
- * overrides заменяет поля шага: { company: { companyName } }.
- * request уходит в API, saved остаётся на пользователе для проверок.
+ * A fresh set of recruiter data: company and contacts.
+ * Email and password do not go here: they are created by UserBuilder each time.
+ * overrides replaces the step fields: { company: { companyName } }.
+ * request goes to API, saved remains on the user for preview checks.
  */
 export function buildCompleteRecruiter(overrides = {}) {
   const companyRequest = {

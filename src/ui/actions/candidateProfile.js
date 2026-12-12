@@ -1,4 +1,4 @@
-/** Открыть профиль кандидата, заполнить переданные поля и нажать Save and continue. */
+// Open the candidate profile, fill the passed fields and click Save and continue.
 export async function saveProfileInformation(profile, { position, roles = [], skills = [] } = {}) {
   await profile.open();
 

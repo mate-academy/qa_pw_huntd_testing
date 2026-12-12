@@ -3,11 +3,10 @@ import { SelectField } from '../profile/SelectField';
 import { ROLES } from '../../../common/testData/candidateProfile';
 import { expect } from '@playwright/test';
 
-/**
- * Фильтр кандидатов: роль, технологии, опыт, английский, локация.
- * Один и тот же блок на /profile/perfect-candidate, /developers и /candidates.
- * На списке страница держит вторую копию формы для узкого экрана, она скрыта.
- */
+/* The candidate filter: role, technologies, experience, English, location.
+* The same block on /profile/perfect-candidate, /developers and /candidates.
+* The page on the list keeps a second copy of the form for a narrow screen, it is hidden.
+*/
 export class CandidateSearchForm extends BaseComponent {
   #roles;
   #technologies;
@@ -150,9 +149,7 @@ export class CandidateSearchForm extends BaseComponent {
     });
   }
 
-  /**
-   * Поле Job experience на этом фильтре пропадает, если у пользователя уже есть профиль кандидата.
-   */
+  // The Job experience field disappears on this filter if the user already has a candidate profile.
   async assertEmpty() {
     await this.step('Assert the candidate filter is empty', async () => {
       const form = this.#form;

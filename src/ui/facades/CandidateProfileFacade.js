@@ -8,7 +8,7 @@ import { FeedbackPage } from '../pages/profile/FeedbackPage';
 import { buildCompleteCandidate } from '../../common/testData/completeCandidate';
 import { COMMENT, SCORE } from '../../common/testData/candidateFeedback';
 
-/** Фасад: все шаги кандидата от Role до превью. */
+// The facade: all candidate steps from Role to preview.
 export class CandidateProfileFacade {
   #session;
 
