@@ -1,0 +1,114 @@
+import { expect } from '../common/helpers/pw';
+import { BaseApi } from './BaseApi';
+import { UPDATE_PROFILE_INFORMATION, LATEST_CANDIDATE_PROFILE, UPDATE_CANDIDATE_PROFILE, UPDATE_BIO, CREATE_WORK_PLACE, DEACTIVATE_CANDIDATE_PROFILES } from './constants/queries/candidateProfileQueries';
+import { assertProfileContactsSaved, updateProfileContacts } from './profileContacts';
+
+export class CandidateProfileApi extends BaseApi {
+  async updateInformation(variables = {}) {
+    return await this.step('Update profile information', async () => {
+      return await this.graphql(UPDATE_PROFILE_INFORMATION, variables);
+    });
+  }
+
+  async update(variables = {}) {
+    return await this.step('Update candidate profile', async () => {
+      return await this.graphql(UPDATE_CANDIDATE_PROFILE, variables);
+    });
+  }
+
+  async updateBio(variables = {}) {
+    return await this.step('Update candidate bio', async () => {
+      return await this.graphql(UPDATE_BIO, variables);
+    });
+  }
+
+  async createWorkPlace(variables = {}) {
+    return await this.step('Create workplace', async () => {
+      return await this.graphql(CREATE_WORK_PLACE, variables);
+    });
+  }
+
+  async updateContacts(variables = {}) {
+    return updateProfileContacts(this, variables);
+  }
+
+  async latest() {
+    return await this.step('Read latest candidate profile', async () => {
+      return await this.graphql(LATEST_CANDIDATE_PROFILE);
+    });
+  }
+
+  async deactivate() {
+    return await this.step('Deactivate candidate profile', async () => {
+      return await this.graphql(DEACTIVATE_CANDIDATE_PROFILES);
+    });
+  }
+
+  assertInformationSaved({ status, body }, { position }) {
+    this.assertSucceeded(status, body);
+    const profile = this.payloadOf(body, 'updateCandidateProfile');
+    expect(profile.position).toBe(position);
+    expect(profile.status).toBe('DRAFT');
+  }
+
+  assertMissing({ status, body }) {
+    this.assertSucceeded(status, body);
+    expect(this.payloadOf(body, 'latestCandidateProfile')).toBeNull();
+  }
+
+  assertOnReview({ status, body }) {
+    this.assertSucceeded(status, body);
+    expect(this.payloadOf(body, 'latestCandidateProfile').status).toBe('ON_REVIEW');
+  }
+
+  assertInactive({ status, body }) {
+    this.assertSucceeded(status, body);
+    expect(this.payloadOf(body, 'latestCandidateProfile').status).toBe('INACTIVE');
+  }
+
+  assertDeactivated({ status, body }) {
+    this.assertSucceeded(status, body);
+    expect(this.payloadOf(body, 'deactivateCandidateProfiles')).toBe(true);
+  }
+
+  assertDraft({ status, body }, expected = {}) {
+    this.assertSucceeded(status, body);
+    const profile = this.payloadOf(body, 'latestCandidateProfile');
+    expect(profile.status).toBe('DRAFT');
+
+    for (const [key, value] of Object.entries(expected)) {
+      expect(profile[key]).toEqual(value);
+    }
+  }
+
+  assertBioSaved({ status, body }, { achievements, workExpectations }) {
+    this.assertSucceeded(status, body);
+    const profile = this.payloadOf(body, 'updateCandidateProfile');
+    expect(profile.achievements).toBe(achievements);
+
+    if (workExpectations !== undefined) {
+      expect(profile.workExpectations).toBe(workExpectations);
+    }
+
+    expect(profile.status).toBe('DRAFT');
+  }
+
+  assertWorkPlaceSaved({ status, body }, { title, companyName }) {
+    this.assertSucceeded(status, body);
+    const place = this.payloadOf(body, 'createWorkPlace');
+    expect(place.title).toBe(title);
+    expect(place.companyName).toBe(companyName);
+    expect(place.id).toEqual(expect.any(Number));
+  }
+
+  assertContactsSaved(result, expected) {
+    assertProfileContactsSaved(this, result, expected);
+  }
+
+  assertSaved({ status, body }, { salary }) {
+    this.assertSucceeded(status, body);
+    const profile = this.payloadOf(body, 'updateCandidateProfile');
+    expect(profile.salary).toBe(salary);
+    expect(profile.status).toBe('DRAFT');
+  }
+}

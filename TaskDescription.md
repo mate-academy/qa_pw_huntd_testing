@@ -21,7 +21,7 @@
 7. Create docker file to run the tests in Docker.
 8. Create workflow file for executing tests in the GitHub Actions. Add jobs to run tests, generate and publish test report.
 9. Optionaly: use APIs for preparing the pre-conditions. Note, that this application use GraphQL queries, but you can send them using HTTP methods same as for REST.
-10. . Add the README.md "How to run the tests" & "How to generate report" sections.
+10. Add the README.md "How to run the tests" & "How to generate report" sections.
 
 ## Task Reporting:
 
