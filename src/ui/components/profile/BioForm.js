@@ -40,12 +40,6 @@ export class BioForm extends BaseComponent {
     });
   }
 
-  async fillAchievements(achievements) {
-    await this.step(`Fill achievements with ${achievements}`, async () => {
-      await this.#achievementsInput.fill(achievements);
-    });
-  }
-
   async fillExpectations(expectations) {
     await this.step(`Fill work expectations with ${expectations}`, async () => {
       await this.#expectationsInput.fill(expectations);

@@ -13,8 +13,6 @@ export const TAG = {
   negative: '@negative',
 };
 
-// Ready pairs of "severity + tags".
-// The test passes the name of the set, not individual tags: mark(LABEL.smoke).
 export const LABEL = {
   smoke: {
     severity: SEVERITY.critical,

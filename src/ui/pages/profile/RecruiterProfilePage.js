@@ -1,7 +1,5 @@
 import { BasePage } from '../BasePage';
 import { MinimalHeader } from '../../components/header/MinimalHeader';
-import { HEADER_ROLE } from '../../components/header/AuthorizedHeader';
-import { Footer } from '../../components/footer/Footer';
 import { CompanyDetailsForm } from '../../components/profile/CompanyDetailsForm';
 import { PAGES } from '../../constants/pageRoutes';
 import { expect } from '@playwright/test';
@@ -17,8 +15,7 @@ export class RecruiterProfilePage extends BasePage {
 
     this._url = PAGES.recruiterProfile;
     this._signInFrom = '/profile/recruiter';
-    this.header = new MinimalHeader(page, userId, HEADER_ROLE.recruiter);
-    this.footer = new Footer(page, userId);
+    this.header = new MinimalHeader(page, userId);
     this.form = new CompanyDetailsForm(page, userId);
 
     this.#title = page.getByRole('heading', { name: 'Company details', level: 1 });

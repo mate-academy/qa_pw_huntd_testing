@@ -1,5 +1,4 @@
 import { BasePage } from '../BasePage';
-import { Footer } from '../../components/footer/Footer';
 import { PAGES } from '../../constants/pageRoutes';
 import { expect } from '@playwright/test';
 
@@ -12,9 +11,6 @@ export class ChooseProfilePage extends BasePage {
     super(page, userId);
 
     this._url = PAGES.chooseProfile;
-    // On this step the site does not show the header: only the role cards and the footer.
-    this.footer = new Footer(page, userId);
-
     this.#title = page.getByRole('heading', { name: 'I am...', exact: true });
     this.#candidateCard = page.getByRole('link', { name: /hunting for interesting job offers/i });
     this.#recruiterCard = page.getByRole('link', { name: /hiring talent/i });

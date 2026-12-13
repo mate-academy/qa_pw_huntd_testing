@@ -4,10 +4,6 @@ export const COMPANY = 'Huntd';
 
 export const ACHIEVEMENT = 'Shipped the checkout.';
 
-export const MIN_YEAR = 1925;
-
-export const CURRENT_YEAR = new Date().getFullYear();
-
 export const MONTHS = [
   'January',
   'February',
@@ -46,22 +42,6 @@ export const WORK = {
   description: ACHIEVEMENT,
 };
 
-export const ERROR = {
-  role: 'Role is required',
-  company: 'Company name is required',
-  startMonth: 'Start month is required',
-  startYear: 'Start year is required',
-  minYear: 'The date cannot be earlier than 1925',
-  yearFormat: 'Please enter correct year',
-  endBeforeStart: 'End date cannot precede start date',
-};
-
-export function period(month, year, end) {
-  const start = `${MONTH_SHORT[month]} ${year}`;
-
-  if (!end) {
-    return `${start} - current time`;
-  }
-
-  return `${start} - ${MONTH_SHORT[end.month]} ${end.year}`;
+export function period(month, year) {
+  return `${MONTH_SHORT[month]} ${year} - current time`;
 }

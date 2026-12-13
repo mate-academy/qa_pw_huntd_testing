@@ -31,10 +31,6 @@ export class BasePage {
     });
   }
 
-  getCurrentPageUrl() {
-    return this.page.url();
-  }
-
   async assertOpened() {
     await this.step(`Assert ${this._pageName()} page is opened`, async () => {
       const expected = this._urlPattern ?? this.url();

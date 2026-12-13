@@ -1,6 +1,5 @@
 import { PreviewPage } from './PreviewPage';
 import { InternalHeader } from '../../components/header/InternalHeader';
-import { HEADER_ROLE } from '../../components/header/AuthorizedHeader';
 import { PublicationStatus } from '../../components/profile/PublicationStatus';
 import { PAGES } from '../../constants/pageRoutes';
 import { expect } from '@playwright/test';
@@ -23,7 +22,7 @@ export class CandidatePreviewPage extends PreviewPage {
     super(page, userId);
 
     this._url = PAGES.candidatePreview;
-    this.header = new InternalHeader(page, userId, HEADER_ROLE.candidate);
+    this.header = new InternalHeader(page, userId);
     this.#status = new PublicationStatus(page, userId);
     this.#activateButton = page.getByRole('button', { name: 'Activate profile', exact: true });
     this.#notFilled = page.getByRole('heading', { name: 'Not filled', level: 1 });
@@ -85,14 +84,6 @@ export class CandidatePreviewPage extends PreviewPage {
     await this.step('Assert profile is not published', async () => {
       await this.#status.assertUnpublished();
       await expect(this.page.getByText('contacts are hidden from companies', { exact: true })).toBeVisible();
-    });
-  }
-
-  async openPublicLink() {
-    await this.step('Open the public profile link', async () => {
-      const href = (await this.page.getByText(/https?:\/\/\S*\/candidate\//).first().innerText()).trim();
-
-      await this.page.goto(href);
     });
   }
 

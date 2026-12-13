@@ -1,7 +1,6 @@
 import { PreviewPage } from './PreviewPage';
 import { MinimalHeader } from '../../components/header/MinimalHeader';
 import { InternalHeader } from '../../components/header/InternalHeader';
-import { HEADER_ROLE } from '../../components/header/AuthorizedHeader';
 import { PublicationStatus } from '../../components/profile/PublicationStatus';
 import { PAGES } from '../../constants/pageRoutes';
 import { expect } from '@playwright/test';
@@ -14,22 +13,19 @@ export class RecruiterPreviewPage extends PreviewPage {
   #contacts;
   #activateButton;
   #deactivateButton;
-  #inactive;
 
   constructor(page, userId) {
     super(page, userId);
 
     this._url = PAGES.recruiterPreview;
-    this.header = new MinimalHeader(page, userId, HEADER_ROLE.recruiter);
-    this.#activeHeader = new InternalHeader(page, userId, HEADER_ROLE.recruiter);
+    this.header = new MinimalHeader(page, userId);
+    this.#activeHeader = new InternalHeader(page, userId);
     this.#status = new PublicationStatus(page, userId);
     this.#companyItems = page.getByRole('listitem');
     this.#openedJobs = page.getByText('Opened jobs:', { exact: true });
     this.#contacts = page.getByText('Contacts', { exact: true });
     this.#activateButton = page.getByRole('button', { name: 'Activate profile', exact: true });
-    this.#deactivateButton = page.getByRole('button', { name: 'Deactivate profile', exact: true });
-    this.#inactive = page.getByText('Inactive', { exact: true });
-  }
+    this.#deactivateButton = page.getByRole('button', { name: 'Deactivate profile', exact: true });  }
 
   async assertActiveHeader() {
     await this.#activeHeader.assertVisible();
@@ -83,23 +79,6 @@ export class RecruiterPreviewPage extends PreviewPage {
       await this.#status.assertActive();
       await expect(this.#deactivateButton).toBeVisible();
       await expect(this.#activateButton).toBeHidden();
-    });
-  }
-
-  async deactivateProfile() {
-    await this.step('Deactivate profile', async () => {
-      await this.#deactivateButton.scrollIntoViewIfNeeded();
-      await this.#deactivateButton.click();
-      await expect(this.#inactive).toBeVisible();
-    });
-  }
-
-  async assertInactive() {
-    await this.step('Assert profile is inactive', async () => {
-      await expect(this.#inactive).toBeVisible();
-      await expect(this.page.getByText('Active', { exact: true })).toBeHidden();
-      await expect(this.#activateButton).toBeVisible();
-      await expect(this.#deactivateButton).toBeHidden();
     });
   }
 }

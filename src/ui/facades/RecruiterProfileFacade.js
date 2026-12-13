@@ -3,7 +3,6 @@ import { RecruiterContactsPage } from '../pages/profile/RecruiterContactsPage';
 import { PerfectCandidatePage } from '../pages/profile/PerfectCandidatePage';
 import { buildCompleteRecruiter } from '../../common/testData/completeRecruiter';
 
-// The facade: company, contacts and the perfect candidate screen for one object.
 export class RecruiterProfileFacade {
   #session;
 
@@ -11,8 +10,7 @@ export class RecruiterProfileFacade {
     this.#session = session;
   }
 
-  // Fill the company and contacts. Where the site will open next, the calling test decides.
-  async fill() {
+  async complete() {
     const filled = buildCompleteRecruiter();
     const profile = this.#session.at(RecruiterProfilePage);
 
@@ -25,15 +23,7 @@ export class RecruiterProfileFacade {
 
     await contacts.form.fill(filled.contacts.request);
     await contacts.form.save();
-
-    return filled;
-  }
-
-  // Go to the perfect candidate screen.
-  async complete() {
-    const filled = await this.fill();
-
-    await this.#session.at(RecruiterContactsPage).assertContinuedToPerfectCandidate();
+    await contacts.assertContinuedToPerfectCandidate();
     await this.#session.at(PerfectCandidatePage).assertVisible();
 
     return filled;

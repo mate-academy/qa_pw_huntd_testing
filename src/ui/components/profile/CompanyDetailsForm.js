@@ -38,18 +38,6 @@ export class CompanyDetailsForm extends BaseComponent {
     });
   }
 
-  async fillRole(role) {
-    await this.step(`Fill role with ${role}`, async () => {
-      await this.#roleInput.fill(role);
-    });
-  }
-
-  async fillCompany(company) {
-    await this.step(`Fill company with ${company}`, async () => {
-      await this.#companyInput.fill(company);
-    });
-  }
-
   async save() {
     await this.step('Save and continue', async () => {
       await this.#saveButton.click();

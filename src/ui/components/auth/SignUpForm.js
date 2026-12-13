@@ -96,24 +96,6 @@ export class SignUpForm extends AuthForm {
     });
   }
 
-  async assertPasswordsDoNotMatchHidden() {
-    await this.step('Assert passwords mismatch error is hidden', async () => {
-      await expect(this.#passwordsDoNotMatchError).toBeHidden();
-    });
-  }
-
-  async assertRepeatPasswordRequiredHidden() {
-    await this.step('Assert repeat password error is hidden', async () => {
-      await expect(this.#repeatPasswordRequiredError).toBeHidden();
-    });
-  }
-
-  async assertWrongEmailHidden() {
-    await this.step('Assert wrong email error is hidden', async () => {
-      await expect(this.#wrongEmailError).toBeHidden();
-    });
-  }
-
   async assertNoErrors() {
     await this.step('Assert sign up errors are hidden', async () => {
       await super.assertNoErrors();

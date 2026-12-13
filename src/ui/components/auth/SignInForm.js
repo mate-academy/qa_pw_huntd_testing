@@ -27,13 +27,6 @@ export class SignInForm extends AuthForm {
     });
   }
 
-  async clickForgotPassword() {
-    await this.step('Click Forgot password', async () => {
-      await this.#forgotPasswordLink.click();
-      await expect(this.page).toHaveURL(PAGES.forgotPassword);
-    });
-  }
-
   async clickSignUpLink() {
     await this.step('Click Sign up link', async () => {
       await this.#signUpLink.click();
@@ -56,12 +49,6 @@ export class SignInForm extends AuthForm {
   async assertPasswordCannotBeEmpty() {
     await this.step('Assert password cannot be blank', async () => {
       await expect(this.#emptyFieldError).toBeVisible();
-    });
-  }
-
-  async assertWrongCredentialsHidden() {
-    await this.step('Assert wrong credentials error is hidden', async () => {
-      await expect(this.#wrongCredentialsError).toBeHidden();
     });
   }
 

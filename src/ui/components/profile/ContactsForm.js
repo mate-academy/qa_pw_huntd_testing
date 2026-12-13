@@ -49,24 +49,6 @@ export class ContactsForm extends BaseComponent {
     });
   }
 
-  async fillFirstName(name) {
-    await this.step(`Fill first name with ${name}`, async () => {
-      await this.#firstNameInput.fill(name);
-    });
-  }
-
-  async fillLastName(name) {
-    await this.step(`Fill last name with ${name}`, async () => {
-      await this.#lastNameInput.fill(name);
-    });
-  }
-
-  async fillLinkedin(url) {
-    await this.step(`Fill Linkedin with ${url}`, async () => {
-      await this.#linkedinInput.fill(url);
-    });
-  }
-
   async chooseUsualAvatar() {
     await this.step('Choose usual avatar', async () => {
       await this.#usualAvatar.click();

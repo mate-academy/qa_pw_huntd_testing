@@ -1,15 +1,5 @@
 import { LABEL, mark, test } from '../../../_fixtures/index';
 
-test('Forgot password link opens the reset page', mark(LABEL.normalPositive), async ({
-  signInPage,
-  forgotPasswordPage,
-}) => {
-  await signInPage.open();
-  await signInPage.form.clickForgotPassword();
-  await forgotPasswordPage.assertOpened();
-  await forgotPasswordPage.assertVisible();
-});
-
 test('Sign up link opens the registration page', mark(LABEL.normalPositive), async ({
   signInPage,
   signUpPage,

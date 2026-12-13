@@ -1,17 +1,5 @@
 export const POSITION = 'Senior Java Engineer';
 
-export const ROLES = [
-  'PM',
-  'DEVOPS',
-  'FULL STACK',
-  'FRONTEND',
-  'MOBILE',
-  'BACKEND',
-  'QA',
-  'UI/UX DESIGN',
-  'DATA SCIENCE',
-];
-
 export const ROLE = {
   frontend: 'FRONTEND',
   backend: 'BACKEND',
@@ -24,14 +12,8 @@ export const EXTRA_SKILL = 'AWS';
 export const ROLE_ID = {
   frontend: 1,
   qa: 3,
-  design: 4,
   backend: 5,
-  fullStack: 6,
   mobile: 13,
-  dataScience: 17,
-  pm: 22,
-  devops: 23,
-  unknown: 999999,
 };
 
 export const SKILL_ID = {
@@ -52,7 +34,6 @@ export const SKILL_ID = {
   react: 830,
   htmlCss: 1469,
   aws: 184,
-  unknown: 999999,
 };
 
 const SKILL_CATALOG = [

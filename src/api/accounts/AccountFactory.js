@@ -80,20 +80,6 @@ export class AccountFactory {
 
     return new RecruiterProfileBuilder(user).with({ company }).create();
   }
-
-  static async candidateRecruiter(company) {
-    const registered = await AccountFactory.registered();
-    const candidate = await new CandidateProfileBuilder(registered).create();
-    const recruiter = new RecruiterProfileBuilder(candidate);
-
-    if (company !== undefined) {
-      recruiter.with({ company });
-    }
-
-    const user = await recruiter.create();
-
-    return { ...user, kind: 'candidateRecruiter' };
-  }
 }
 
 const CREATORS = {
@@ -102,5 +88,4 @@ const CREATORS = {
   candidateDraft: (options) => AccountFactory.candidateDraft(options.achievements),
   recruiterDraft: (options) => AccountFactory.recruiterDraft(options.company),
   recruiter: (options) => AccountFactory.recruiter(options.company),
-  candidateRecruiter: (options) => AccountFactory.candidateRecruiter(options.company),
 };

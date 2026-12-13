@@ -77,15 +77,6 @@ export const CREATE_WORK_PLACE = `
   }
 `;
 
-export const SEND_CANDIDATE_PROFILE_TO_REVIEW = `
-  mutation sendCandidateProfileToReview {
-    sendCandidateProfileToReview {
-      id
-      status
-    }
-  }
-`;
-
 export const DEACTIVATE_CANDIDATE_PROFILES = `
   mutation deactivateCandidateProfiles {
     deactivateCandidateProfiles

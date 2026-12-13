@@ -1,5 +1,4 @@
 import { BaseHeader } from './BaseHeader';
-import { PAGES } from '../../constants/pageRoutes';
 import { expect } from '@playwright/test';
 
 export class ExternalHeader extends BaseHeader {
@@ -15,22 +14,6 @@ export class ExternalHeader extends BaseHeader {
     this.#signUpLink = this.root.getByRole('link', { name: /sign up/i });
     this.#candidatesLink = this.root.getByRole('link', { name: 'Candidates', exact: true });
     this.#jobsLink = this.root.getByRole('link', { name: 'Jobs', exact: true });
-  }
-
-  async clickSignInButton() {
-    await this.followLink(this.#signInLink, 'Sign in', PAGES.signIn);
-  }
-
-  async clickSignUpButton() {
-    await this.followLink(this.#signUpLink, 'Sign up', PAGES.signUp);
-  }
-
-  async clickCandidatesLink() {
-    await this.followLink(this.#candidatesLink, 'Candidates', PAGES.candidates);
-  }
-
-  async clickJobsLink() {
-    await this.followLink(this.#jobsLink, 'Jobs', PAGES.jobs);
   }
 
   async assertVisible() {

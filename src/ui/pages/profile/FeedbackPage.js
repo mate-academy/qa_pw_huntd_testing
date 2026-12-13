@@ -1,6 +1,5 @@
 import { BasePage } from '../BasePage';
 import { InternalHeader } from '../../components/header/InternalHeader';
-import { HEADER_ROLE } from '../../components/header/AuthorizedHeader';
 import { FeedbackForm } from '../../components/profile/FeedbackForm';
 import { PAGES } from '../../constants/pageRoutes';
 import { expect } from '@playwright/test';
@@ -17,7 +16,7 @@ export class FeedbackPage extends BasePage {
 
     this._url = PAGES.candidateFeedback;
     this._urlPattern = FEEDBACK_URL;
-    this.header = new InternalHeader(page, userId, HEADER_ROLE.candidate);
+    this.header = new InternalHeader(page, userId);
     this.form = new FeedbackForm(page, userId);
 
     this.#title = page.getByRole('heading', { name: 'Congrats, your Hunter profile is all set!' });

@@ -1,9 +1,5 @@
 import { expect } from '@playwright/test';
 
-/**
- * Composite. The list and the branch respond to the same fill(data) and assertVisible().
- * An undefined field of the list is skipped, so a partial form is filled with the same call.
- */
 export class TextField {
   #input;
   #key;

@@ -6,6 +6,26 @@ To see the description of the task assignment [follow the link](https://github.c
 
 This repository contains a test automation framework for the [Huntd](https://huntd.tech/) application testing.
 
+The suite covers registration, sign in, sign out, role choice, two parallel user sessions, and the candidate and recruiter profile flows. Every test file and the known site bugs are listed in [test-map.md](test-map.md).
+
+## Project structure
+
+```
+src/
+  api/          GraphQL clients and builders that prepare users and profiles before UI tests
+  common/       test data, UserBuilder, logger, and Playwright/Allure helpers
+  ui/
+    pages/      page objects based on BasePage
+    components/ components based on BaseComponent: headers, forms, composite form fields
+    facades/    CandidateProfileFacade and RecruiterProfileFacade for full profile flows
+    actions/    short reusable UI steps
+tests/
+  _fixtures/    fixtures for pages, users, browser sessions, and Allure labels
+  ui/           specs; folders form the Allure parentSuite / suite / subSuite hierarchy
+```
+
+Patterns used: Page Object with base classes, Builder and Factory for test data (`UserBuilder`, `AccountFactory`, profile builders), Facade for profile flows, and Composite for form fields (`FormComposite`).
+
 # How to use this project
 
 ## Installation steps
@@ -59,7 +79,7 @@ npm run test:negative
 Open the Playwright UI:
 
 ```bash
-npm run test:ui
+npm run test:ui-mode
 ```
 
 Run one file:
@@ -68,7 +88,7 @@ Run one file:
 npx playwright test tests/ui/auth/signIn/successfulSignIn.spec.js
 ```
 
-The suite signs up new users on https://huntd.tech through the application API.
+The suite signs up new users on https://huntd.tech through the application API. Some tests fail because of known site bugs; see [test-map.md](test-map.md).
 
 ## How to run the tests in Docker
 
@@ -128,7 +148,7 @@ npm run test:negative
 npx playwright test tests/ui/auth/signIn/successfulSignIn.spec.js
 ```
 
-`npm run test:ui` stays on the host. Playwright UI mode needs a desktop display, and the container runs the browsers headless.
+`npm run test:ui-mode` stays on the host. Playwright UI mode needs a desktop display, and the container runs the browsers headless.
 
 Leave the shell with:
 
@@ -177,4 +197,8 @@ allure generate allure-results --clean -o allure-report
 allure open allure-report
 ```
 
-`npm run test:allurerm` deletes the previous `allure-results`, runs the tests, and then serves the Allure report.
+Shortcuts: `npm run allure:clean` deletes the previous `allure-results`, and `npm run allure:serve` serves the report from it.
+
+## CI
+
+The GitHub Actions workflow `.github/workflows/playwright.yml` runs on every push, pull request, and manual start. It installs dependencies and Chromium, runs the tests, uploads `allure-results` and `playwright-report` as artifacts, generates the Allure report, and publishes it to GitHub Pages. The report link is shown in the `Publish report to GitHub Pages` job.

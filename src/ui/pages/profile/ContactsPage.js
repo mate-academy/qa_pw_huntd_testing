@@ -1,6 +1,5 @@
 import { BasePage } from '../BasePage';
 import { MinimalHeader } from '../../components/header/MinimalHeader';
-import { HEADER_ROLE } from '../../components/header/AuthorizedHeader';
 import { ContactsForm } from '../../components/profile/ContactsForm';
 import { PAGES } from '../../constants/pageRoutes';
 import { expect } from '@playwright/test';
@@ -21,7 +20,7 @@ export class ContactsPage extends BasePage {
 
     this._url = recruiter ? PAGES.recruiterContacts : PAGES.candidateContacts;
     this._urlPattern = OPENED[preview];
-    this.header = new MinimalHeader(page, userId, recruiter ? HEADER_ROLE.recruiter : HEADER_ROLE.candidate);
+    this.header = new MinimalHeader(page, userId);
     this.form = new ContactsForm(page, userId);
 
     this.#title = page.getByRole('heading', { name: 'Contact Information', level: 1 });

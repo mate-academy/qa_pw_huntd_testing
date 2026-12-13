@@ -1,6 +1,5 @@
 import { BasePage } from '../BasePage';
 import { ExternalHeader } from '../../components/header/ExternalHeader';
-import { Footer } from '../../components/footer/Footer';
 import { SignUpForm } from '../../components/auth/SignUpForm';
 import { PAGES } from '../../constants/pageRoutes';
 import { expect } from '@playwright/test';
@@ -14,7 +13,6 @@ export class SignUpPage extends BasePage {
 
     this._url = PAGES.signUp;
     this.header = new ExternalHeader(page, userId);
-    this.footer = new Footer(page, userId);
     this.form = new SignUpForm(page, userId);
 
     this.#title = page.getByRole('heading', { name: /welcome aboard/i });

@@ -1,8 +1,3 @@
-/**
- * A window with one signed-in user.
- * Pages are not created in advance: the test takes the needed one through at(PageClass).
- * Repeated calls with the same class return the same object on the same tab.
- */
 export class Session {
   #page;
   #userId;

@@ -24,12 +24,6 @@ const EMPLOYMENT_LABEL = {
   [EMPLOYMENT_ID.remote]: 'Remotely',
 };
 
-/**
- * A fresh set of complete candidate data.
- * Email and password do not go here: they are created by UserBuilder each time.
- * overrides replaces the step fields: { bio: { achievements: '...' } }.
- * request goes to API, saved remains on the user for preview checks.
- */
 export function buildCompleteCandidate(overrides = {}) {
   const roleRequest = {
     position: VALID_PROFILE.position,

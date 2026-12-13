@@ -8,8 +8,6 @@
     "test:ui-mode": "playwright test --ui",
     "test:smoke": "playwright test --grep @smoke",
     "test:negative": "playwright test --grep @negative",
-    "test:api": "playwright test tests/api",
-    "test:ui": "playwright test tests/ui",
     "allure:clean": "node -e \"require('fs').rmSync('allure-results',{recursive:true,force:true})\"",
     "allure:serve": "allure serve allure-results"
   },

@@ -1,13 +1,11 @@
 import { BasePage } from '../BasePage';
 import { MinimalHeader } from '../../components/header/MinimalHeader';
-import { HEADER_ROLE } from '../../components/header/AuthorizedHeader';
 import { expect } from '@playwright/test';
 
 export const CANDIDATE_SIGN_IN_FROM = '/profile/candidate';
 
 export const CANDIDATE_STEP_NOTE = 'Hiring managers filter engineers based on this information';
 
-// Common candidate step frame: header, title, active step and guest redirect.
 export class CandidateStepPage extends BasePage {
   #title;
   #note;
@@ -18,7 +16,7 @@ export class CandidateStepPage extends BasePage {
 
     this._url = url;
     this._signInFrom = CANDIDATE_SIGN_IN_FROM;
-    this.header = new MinimalHeader(page, userId, HEADER_ROLE.candidate);
+    this.header = new MinimalHeader(page, userId);
 
     this.#title = page.getByRole('heading', { name: 'Profile information', level: 1 });
     this.#note = page.getByText(note);

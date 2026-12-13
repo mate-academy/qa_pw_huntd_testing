@@ -1,8 +1,7 @@
 import { expect } from '../common/helpers/pw';
 import { BaseApi } from './BaseApi';
-import { UPDATE_PROFILE_INFORMATION, LATEST_CANDIDATE_PROFILE, UPDATE_CANDIDATE_PROFILE, UPDATE_BIO, CREATE_WORK_PLACE, SEND_CANDIDATE_PROFILE_TO_REVIEW, DEACTIVATE_CANDIDATE_PROFILES } from './constants/queries/candidateProfileQueries';
+import { UPDATE_PROFILE_INFORMATION, LATEST_CANDIDATE_PROFILE, UPDATE_CANDIDATE_PROFILE, UPDATE_BIO, CREATE_WORK_PLACE, DEACTIVATE_CANDIDATE_PROFILES } from './constants/queries/candidateProfileQueries';
 import { assertProfileContactsSaved, updateProfileContacts } from './profileContacts';
-
 
 export class CandidateProfileApi extends BaseApi {
   async updateInformation(variables = {}) {
@@ -39,12 +38,6 @@ export class CandidateProfileApi extends BaseApi {
     });
   }
 
-  async sendToReview() {
-    return await this.step('Send candidate profile to review', async () => {
-      return await this.graphql(SEND_CANDIDATE_PROFILE_TO_REVIEW);
-    });
-  }
-
   async deactivate() {
     return await this.step('Deactivate candidate profile', async () => {
       return await this.graphql(DEACTIVATE_CANDIDATE_PROFILES);
@@ -65,9 +58,7 @@ export class CandidateProfileApi extends BaseApi {
 
   assertOnReview({ status, body }) {
     this.assertSucceeded(status, body);
-    const profile = this.payloadOf(body, 'sendCandidateProfileToReview')
-      ?? this.payloadOf(body, 'latestCandidateProfile');
-    expect(profile.status).toBe('ON_REVIEW');
+    expect(this.payloadOf(body, 'latestCandidateProfile').status).toBe('ON_REVIEW');
   }
 
   assertInactive({ status, body }) {
@@ -114,29 +105,10 @@ export class CandidateProfileApi extends BaseApi {
     assertProfileContactsSaved(this, result, expected);
   }
 
-  assertNotInteger(body) {
-    expect(this.payloadOf(body, 'updateCandidateProfile')).toBeNull();
-    expect(body.errors?.[0]?.message ?? '').toContain('Int cannot represent non-integer value');
-  }
-
   assertSaved({ status, body }, { salary }) {
     this.assertSucceeded(status, body);
     const profile = this.payloadOf(body, 'updateCandidateProfile');
     expect(profile.salary).toBe(salary);
     expect(profile.status).toBe('DRAFT');
-  }
-
-  assertNotSaved(body) {
-    expect(this.payloadOf(body, 'updateCandidateProfile')).toBeNull();
-    expect(body.errors?.length ?? 0).toBeGreaterThan(0);
-  }
-
-  assertSalaryNotNumeric(body) {
-    expect(this.payloadOf(body, 'updateCandidateProfile')).toBeNull();
-    expect(body.errors?.[0]?.message ?? '').toContain('Float cannot represent non numeric value');
-  }
-
-  assertForbidden(body) {
-    super.assertForbidden(body, 'updateCandidateProfile');
   }
 }

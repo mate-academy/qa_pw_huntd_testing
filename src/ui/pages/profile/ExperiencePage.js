@@ -15,11 +15,4 @@ export class ExperiencePage extends CandidateStepPage {
       await expect(this.page).toHaveURL(PAGES.candidateBio);
     });
   }
-
-  async assertVisible() {
-    await this.step('Assert experience page is visible', async () => {
-      await this.expectStep('Experience');
-      await this.form.assertChoices();
-    });
-  }
 }

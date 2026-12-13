@@ -1,7 +1,6 @@
 import { BaseComponent } from '../BaseComponent';
 import { expect } from '@playwright/test';
 
-// The common publication bar on the candidate and recruiter preview.
 export class PublicationStatus extends BaseComponent {
   #notPublished;
 

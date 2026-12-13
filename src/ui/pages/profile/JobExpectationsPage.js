@@ -17,11 +17,4 @@ export class JobExpectationsPage extends CandidateStepPage {
       await expect(this.page).toHaveURL(PAGES.candidateExperience);
     });
   }
-
-  async assertVisible() {
-    await this.step('Assert job expectations page is visible', async () => {
-      await this.expectStep('Expectations');
-      await this.form.assertVisible();
-    });
-  }
 }

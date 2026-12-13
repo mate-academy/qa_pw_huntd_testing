@@ -47,10 +47,6 @@ export class Logger {
     this.log('error', message);
   }
 
-  getCurrentLevel() {
-    return this.#currentLevel;
-  }
-
   requestLog(requestType, url, options = null) {
     const message = this.#sendingLogText(requestType, url, options);
 

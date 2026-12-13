@@ -1,8 +1,3 @@
-/**
- * Reporting fixtures. Tests do not request them:
- * auto: true runs infoTestLog and addAllureTestHierarchy for every test.
- * logger is created once per worker and shared by these two fixtures.
- */
 import { test as base } from '@playwright/test';
 import * as allure from 'allure-js-commons';
 import { Logger } from '../../../src/common/logger/Logger';

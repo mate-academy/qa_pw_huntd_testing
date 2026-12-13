@@ -36,17 +36,4 @@ export class RecruiterProfileApi extends BaseApi {
     expect(profile.companyName).toBe(companyName);
     expect(profile.status).toBe('DRAFT');
   }
-
-  assertRejected(body, validation) {
-    super.assertRejected(body, 'updateRecruiterProfile', validation);
-  }
-
-  assertNotString(body) {
-    expect(this.payloadOf(body, 'updateRecruiterProfile')).toBeNull();
-    expect(body.errors?.[0]?.message ?? '').toContain('String cannot represent a non string value');
-  }
-
-  assertForbidden(body) {
-    super.assertForbidden(body, 'updateRecruiterProfile');
-  }
 }

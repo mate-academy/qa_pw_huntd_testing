@@ -61,24 +61,6 @@ export class AuthForm extends BaseComponent {
     });
   }
 
-  async clickGoogle() {
-    await this.step('Click Sign in with Google', async () => {
-      await this.#googleButton.click();
-    });
-  }
-
-  async clickLinkedIn() {
-    await this.step('Click Sign in with LinkedIn', async () => {
-      await this.#linkedInButton.click();
-    });
-  }
-
-  async clickGitHub() {
-    await this.step('Click Sign in with GitHub', async () => {
-      await this.#gitHubButton.click();
-    });
-  }
-
   async assertEmailInvalid() {
     await this.step('Assert browser rejects the email', async () => {
       await expect(this.#emailInput).toHaveJSProperty('validity.valid', false);
@@ -94,18 +76,6 @@ export class AuthForm extends BaseComponent {
   async assertPasswordRequired() {
     await this.step('Assert password is required', async () => {
       await expect(this.#passwordRequiredError).toBeVisible();
-    });
-  }
-
-  async assertEmailRequiredHidden() {
-    await this.step('Assert email required error is hidden', async () => {
-      await expect(this.#emailRequiredError).toBeHidden();
-    });
-  }
-
-  async assertPasswordRequiredHidden() {
-    await this.step('Assert password required error is hidden', async () => {
-      await expect(this.#passwordRequiredError).toBeHidden();
     });
   }
 
