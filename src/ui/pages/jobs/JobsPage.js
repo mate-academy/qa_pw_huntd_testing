@@ -140,4 +140,20 @@ export class JobsPage extends BasePage {
       await this.importJobsOption.click();
     });
   }
+
+  async assertSignedInElementsVisible() {
+    await this.step(
+      "Assert Jobs page elements are visible for signed in user",
+      async () => {
+        await expect(this.topCompaniesLink).toBeVisible();
+
+        for (const category of JOB_CATEGORIES) {
+          await expect(this.categoryLink(category)).toBeVisible();
+        }
+
+        await expect(this.jobCards.first()).toBeVisible();
+        await expect(this.postJobButton).toBeHidden();
+      },
+    );
+  }
 }

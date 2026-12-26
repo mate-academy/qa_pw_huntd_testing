@@ -57,4 +57,11 @@ export const test = base.extend({
     await new ChooseProfilePage(page).chooseRecruiter();
     await use(user);
   },
+
+  signedInCandidate: async ({ page }, use) => {
+    const user = new UserBuilder().build();
+    await new AuthFacade(page).registerUser(user);
+    await new ChooseProfilePage(page).chooseCandidate();
+    await use(user);
+  },
 });
