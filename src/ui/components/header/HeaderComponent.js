@@ -30,6 +30,55 @@ export class HeaderComponent extends BaseComponent {
     );
   }
 
+  get forCompaniesSwitch() {
+    return this.root.getByRole("button", {
+      name: "For companies",
+      exact: true,
+    });
+  }
+
+  get forEngineersSwitch() {
+    return this.root.getByRole("button", {
+      name: "For engineers",
+      exact: true,
+    });
+  }
+
+  async clickForCompanies() {
+    await this.step('Click "For companies" switch', async () => {
+      await this.forCompaniesSwitch.click();
+    });
+  }
+
+  async assertSwitchActive(name) {
+    await this.step(`Assert "${name}" switch is active`, async () => {
+      const active =
+        name === "For companies"
+          ? this.forCompaniesSwitch
+          : this.forEngineersSwitch;
+      await expect(active).toHaveClass(/is-active/);
+    });
+  }
+
+  async assertGuestElementsVisible() {
+    await this.step(
+      "Assert header elements for not signed in user",
+      async () => {
+        await expect(this.logoLink).toBeVisible();
+        await expect(this.forCompaniesSwitch).toBeVisible();
+        await expect(this.forEngineersSwitch).toBeVisible();
+        await expect(this.nav.candidatesLink).toBeVisible();
+        await expect(this.nav.jobsLink).toBeVisible();
+        await expect(
+          this.root.getByRole("link", { name: /^sign in$/i }),
+        ).toBeVisible();
+        await expect(
+          this.root.getByRole("link", { name: /^sign up$/i }),
+        ).toBeVisible();
+      },
+    );
+  }
+
   async clickLogo() {
     await this.step(`Click "Logo"`, async () => {
       await this.logoLink.click();
