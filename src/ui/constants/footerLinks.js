@@ -83,3 +83,24 @@ export const PAGES_WITH_FOOTER = [
   { path: "/sign-up" },
   { path: "/some-unknown-page-123" },
 ];
+
+export const SOCIAL_SIGN_UP = [
+  {
+    id: "TC-HOME-NSU-007",
+    provider: "google",
+    name: "Google",
+    domain: /google\.com/,
+  },
+  {
+    id: "TC-HOME-NSU-008",
+    provider: "linkedin",
+    name: "LinkedIn",
+    domain: /linkedin\.com/,
+  },
+  {
+    id: "TC-HOME-NSU-009",
+    provider: "github",
+    name: "GitHub",
+    domain: /github\.com/,
+  },
+];

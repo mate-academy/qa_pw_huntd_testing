@@ -82,4 +82,74 @@ export class HomePage extends BasePage {
       },
     );
   }
+
+  socialButton(provider) {
+    return this.page.locator("button").filter({
+      has: this.page.locator(`svg.icon-${provider}`),
+    });
+  }
+
+  async clickSocialButton(provider) {
+    await this.step(`Click "${provider}" sign up button`, async () => {
+      await this.socialButton(provider).click();
+    });
+  }
+
+  get howItWorksSteps() {
+    return this.page.locator('[class*="HowItWorks_block__"]');
+  }
+
+  async assertHowItWorks() {
+    await this.step('Assert "How it works" block', async () => {
+      await expect(this.heading("How it works")).toBeVisible();
+      await expect(this.howItWorksSteps).toHaveCount(3);
+      for (const text of [
+        "Create an anonymous profile",
+        "Receive connections & chat with startups",
+        /Hunt offers & earn pricey NFT as you.re hired/,
+      ]) {
+        await expect(
+          this.howItWorksSteps.filter({ hasText: text }),
+        ).toBeVisible();
+      }
+      await expect(this.howItWorksSteps.locator("a")).toHaveCount(0);
+    });
+  }
+
+  async assertBonusBlock() {
+    await this.step('Assert "$1k bonus" block', async () => {
+      await expect(
+        this.heading(/Get \$1k bonus as you.re hired/),
+      ).toBeVisible();
+      await expect(this.heading(/buy the NFT of your choice/)).toBeVisible();
+      await expect(
+        this.page.getByAltText("Non-fungible token example").first(),
+      ).toBeVisible();
+    });
+  }
+
+  get hotJobCards() {
+    return this.page.locator('[class*="HotJobCard_jobCard"]');
+  }
+
+  async assertHotJobs() {
+    await this.step('Assert "Your unicorn is waiting" jobs', async () => {
+      await expect(this.heading("Your unicorn is waiting")).toBeVisible();
+      await expect(
+        this.page.getByText(
+          /Join the next Discord, OpenSea, Coinbase or Ethereum/,
+        ),
+      ).toBeVisible();
+      await expect(this.hotJobCards).toHaveCount(4);
+      for (let i = 0; i < 4; i++) {
+        const card = this.hotJobCards.nth(i);
+        await expect(card.locator("img").first()).toBeVisible();
+        await expect(card.getByRole("heading", { level: 3 })).toHaveText(/\S/);
+        await expect(card.getByText(/\$\s?\d/)).toBeVisible();
+        await expect(
+          card.locator("button", { hasText: /^Apply$/ }),
+        ).toBeVisible();
+      }
+    });
+  }
 }
