@@ -230,4 +230,16 @@ export class HomePage extends BasePage {
       }).toPass({ timeout: 15000 });
     });
   }
+
+  async assertSignedInElementsVisible() {
+    await this.step("Assert Home page for a signed in user", async () => {
+      await expect(
+        this.page.getByText(/Stay in touch via the Huntd App/i),
+      ).toBeVisible();
+      await expect(this.emailInput).toBeHidden();
+      await expect(this.getOffersButton).toBeHidden();
+      await expect(this.socialButtons).toHaveCount(0);
+      await this.assertHowItWorks();
+    });
+  }
 }
