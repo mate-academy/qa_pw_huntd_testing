@@ -1,5 +1,9 @@
 import { expect } from "@playwright/test";
 import { BasePage } from "./BasePage";
+import {
+  TOP_COMPANIES_COUNT,
+  TOP_COMPANIES_STEP,
+} from "../constants/publicPages";
 
 export class TopCompaniesPage extends BasePage {
   _url = "/web3-companies";
@@ -7,15 +11,52 @@ export class TopCompaniesPage extends BasePage {
 
   async assertCompanyRowsVisible() {
     await this.step(
-      "Assert company rows 10/100 ... 100/100 are visible",
+      `Assert company counters ${TOP_COMPANIES_STEP}/${TOP_COMPANIES_COUNT} ... ${TOP_COMPANIES_COUNT}/${TOP_COMPANIES_COUNT} are visible`,
       async () => {
         await expect(this.page.getByText(/join the future/i)).toBeVisible();
-        for (let n = 10; n <= 100; n += 10) {
+        for (
+          let n = TOP_COMPANIES_STEP;
+          n <= TOP_COMPANIES_COUNT;
+          n += TOP_COMPANIES_STEP
+        ) {
           await expect(
-            this.page.getByText(`${n}/100`, { exact: true }),
+            this.page.getByText(`${n}/${TOP_COMPANIES_COUNT}`, { exact: true }),
           ).toBeVisible();
         }
       },
     );
+  }
+
+  get companyLinks() {
+    return this.page.locator(
+      '[class*="Web3Companies_companyWrapper"] a[href^="/jobs/company/"]',
+    );
+  }
+
+  companyLink(slug) {
+    return this.page.locator(
+      `[class*="Web3Companies_companyWrapper"] a[href="/jobs/company/${slug}"]`,
+    );
+  }
+
+  async assertCompanyLinks(expectedCount) {
+    await this.step(
+      `Assert ${expectedCount} companies with links to company pages`,
+      async () => {
+        await expect(this.companyLinks).toHaveCount(expectedCount);
+        const hrefs = await this.companyLinks.evaluateAll((links) =>
+          links.map((link) => link.getAttribute("href")),
+        );
+        for (const href of hrefs) {
+          expect(href).toMatch(/^\/jobs\/company\/[\w.-]+$/);
+        }
+      },
+    );
+  }
+
+  async clickCompany(slug) {
+    await this.step(`Click "${slug}" company`, async () => {
+      await this.companyLink(slug).first().click();
+    });
   }
 }
