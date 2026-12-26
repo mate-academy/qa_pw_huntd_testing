@@ -1,5 +1,5 @@
 import { SignUpPage } from "../pages/auth/SignUpPage";
-import { ChooseProfilePage } from "../pages/ChooseProfilePage";
+import { ChooseProfilePage } from "../pages/profile/ChooseProfilePage";
 import { testStep } from "../../common/helpers/pw";
 
 export class AuthFacade {

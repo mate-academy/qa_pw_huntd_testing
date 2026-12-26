@@ -3,9 +3,11 @@ import { SignInPage } from "../../src/ui/pages/auth/SignInPage";
 import { SignUpPage } from "../../src/ui/pages/auth/SignUpPage";
 import { UserBuilder } from "../../src/common/testData/builders/UserBuilder";
 import { AuthFacade } from "../../src/ui/facades/AuthFacade";
-import { ChooseProfilePage } from "../../src/ui/pages/ChooseProfilePage";
+import { ChooseProfilePage } from "../../src/ui/pages/profile/ChooseProfilePage";
 import { ForgotPasswordPage } from "../../src/ui/pages/auth/ForgotPasswordPage";
 import { ChatsPage } from "../../src/ui/pages/ChatsPage";
+import { CandidateProfilePage } from "../../src/ui/pages/profile/CandidateProfilePage";
+import { RecruiterProfilePage } from "../../src/ui/pages/profile/RecruiterProfilePage";
 
 export const test = base.extend({
   signInPage: async ({ page }, use) => {
@@ -63,5 +65,15 @@ export const test = base.extend({
     await new AuthFacade(page).registerUser(user);
     await new ChooseProfilePage(page).chooseCandidate();
     await use(user);
+  },
+
+  candidateProfilePage: async ({ page }, use) => {
+    const candidateProfilePage = new CandidateProfilePage(page);
+    await use(candidateProfilePage);
+  },
+
+  recruiterProfilePage: async ({ page }, use) => {
+    const recruiterProfilePage = new RecruiterProfilePage(page);
+    await use(recruiterProfilePage);
   },
 });
