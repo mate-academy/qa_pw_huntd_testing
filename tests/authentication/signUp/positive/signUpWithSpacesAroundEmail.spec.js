@@ -1,5 +1,5 @@
 import { SignInPage } from "../../../../src/ui/pages/auth/SignInPage";
-import { ChooseProfilePage } from "../../../../src/ui/pages/ChooseProfilePage";
+import { ChooseProfilePage } from "../../../../src/ui/pages/profile/ChooseProfilePage";
 import { UserBuilder } from "../../../../src/common/testData/builders/UserBuilder";
 import { test } from "../../../_fixtures/fixtures";
 
