@@ -1,5 +1,6 @@
 import { expect } from "@playwright/test";
 import { BasePage } from "./BasePage";
+import { CandidateFiltersComponent } from "../components/candidates/CandidateFiltersComponent";
 import {
   FILTER_LABELS,
   SIGN_UP_PROMPT_MESSAGES,
@@ -8,6 +9,11 @@ import {
 export class CandidatesPage extends BasePage {
   _url = "/candidates";
   _title = "Candidates";
+
+  constructor(page, userId = 0) {
+    super(page, userId);
+    this.filters = new CandidateFiltersComponent(page, userId);
+  }
 
   get filtersPanel() {
     return this.page.locator('[class*="CandidateProfilesList_filtersWra"]');
@@ -126,6 +132,12 @@ export class CandidatesPage extends BasePage {
   async clickViewMore() {
     await this.step('Click "View N more candidates" button', async () => {
       await this.viewMoreLink.click();
+    });
+  }
+
+  async assertSignUpPromptNotDisplayed() {
+    await this.step("Assert sign up prompt is not displayed", async () => {
+      await expect(this.signUpPrompt).toHaveCount(0);
     });
   }
 }
