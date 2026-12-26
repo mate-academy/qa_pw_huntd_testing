@@ -47,6 +47,18 @@ export const test = base.extend({
     await use(user);
   },
 
+  registeredCandidate: async ({ browser, baseURL }, use) => {
+    const user = new UserBuilder().build();
+
+    const context = await browser.newContext({ baseURL });
+    const page = await context.newPage();
+    await new AuthFacade(page).registerUser(user);
+    await new ChooseProfilePage(page).chooseCandidate();
+    await context.close();
+
+    await use(user);
+  },
+
   signedInUser: async ({ page }, use) => {
     const user = new UserBuilder().build();
     await new AuthFacade(page).registerUser(user);
