@@ -152,4 +152,82 @@ export class HomePage extends BasePage {
       }
     });
   }
+
+  get discoverLink() {
+    return this.page.getByRole("link", { name: "Discover", exact: true });
+  }
+
+  async clickDiscover() {
+    await this.step('Click "Discover" button', async () => {
+      await this.discoverLink.click();
+    });
+  }
+
+  async clickFirstHotJobApply() {
+    return await this.step('Click "Apply" on the first job', async () => {
+      const card = this.hotJobCards.first();
+      const title = await card.getByRole("heading", { level: 3 }).innerText();
+      await card.locator("button", { hasText: /^Apply$/ }).click();
+      return title;
+    });
+  }
+
+  get reviewsNext() {
+    return this.page.locator('[class*="Reviews_button"].next');
+  }
+
+  get reviewsPrev() {
+    return this.page.locator('[class*="Reviews_button"].prev');
+  }
+
+  get activeReview() {
+    return this.page.locator('[class*="Reviews_slide"].swiper-slide-active');
+  }
+
+  async clickReviewsNext() {
+    await this.step("Click the right arrow in reviews", async () => {
+      await this.reviewsNext.click();
+    });
+  }
+
+  async clickReviewsPrev() {
+    await this.step("Click the left arrow in reviews", async () => {
+      await this.reviewsPrev.click();
+    });
+  }
+
+  get reviewSlides() {
+    return this.page.locator(
+      '[class*="Reviews_slide"]:not(.swiper-slide-duplicate)',
+    );
+  }
+
+  async activeReviewIndex() {
+    return Number(
+      await this.activeReview.getAttribute("data-swiper-slide-index"),
+    );
+  }
+
+  async assertActiveReviewIndex(index) {
+    await this.step(`Assert review number ${index} is displayed`, async () => {
+      await expect(this.activeReview).toHaveAttribute(
+        "data-swiper-slide-index",
+        String(index),
+      );
+    });
+  }
+
+  async switchReview(direction, expectedIndex) {
+    await this.step(`Click ${direction} arrow in reviews`, async () => {
+      const button = direction === "next" ? this.reviewsNext : this.reviewsPrev;
+      await expect(async () => {
+        await button.click();
+        await expect(this.activeReview).toHaveAttribute(
+          "data-swiper-slide-index",
+          String(expectedIndex),
+          { timeout: 2000 },
+        );
+      }).toPass({ timeout: 15000 });
+    });
+  }
 }

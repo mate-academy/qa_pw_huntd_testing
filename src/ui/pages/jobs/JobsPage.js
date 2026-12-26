@@ -156,4 +156,14 @@ export class JobsPage extends BasePage {
       },
     );
   }
+
+  async assertJobExpanded(title) {
+    await this.step(`Assert "${title}" job card is expanded`, async () => {
+      const card = this.jobCards.filter({ hasText: title }).first();
+      await expect(
+        card.getByText("Job description", { exact: true }),
+      ).toBeVisible();
+      await expect(card.locator("article li").first()).toBeVisible();
+    });
+  }
 }
