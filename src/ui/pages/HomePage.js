@@ -55,4 +55,31 @@ export class HomePage extends BasePage {
       await this.footer.assertDisplayed();
     });
   }
+
+  async fillEmail(email) {
+    await this.step(
+      'Fill "Email" field in the "Get started" block',
+      async () => {
+        await this.emailInput.fill(email);
+      },
+    );
+  }
+
+  async clickGetOffers() {
+    await this.step('Click "Get offers" button', async () => {
+      await this.getOffersButton.click();
+    });
+  }
+
+  async assertBrowserEmailMessage(text) {
+    await this.step(
+      `Assert browser validation message contains "${text}"`,
+      async () => {
+        const message = await this.emailInput.evaluate(
+          (el) => el.validationMessage,
+        );
+        expect(message).toContain(text);
+      },
+    );
+  }
 }

@@ -38,4 +38,13 @@ export class InputField extends BaseComponent {
       ).toBeHidden();
     });
   }
+
+  async assertValue(value) {
+    await this.step(
+      `Assert "${this.fieldName}" value is "${value}"`,
+      async () => {
+        await expect(this.input, `${this.fieldName} value`).toHaveValue(value);
+      },
+    );
+  }
 }
