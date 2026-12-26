@@ -108,4 +108,28 @@ export class HeaderComponent extends BaseComponent {
   async assertOwnElementsVisible() {
     await expect(this.logoLink, "Huntd logo is visible").toBeVisible();
   }
+
+  async assertSignedInElementsVisible() {
+    await this.step("Assert header elements for signed in user", async () => {
+      await expect(this.logoLink).toBeVisible();
+      await expect(this.nav.candidatesLink).toBeVisible();
+      await expect(this.nav.jobsLink).toBeVisible();
+      await expect(this.nav.chatsLink).toBeVisible();
+      await expect(this.userMenu.profileButton).toBeVisible();
+      await expect(this.guestActions.root).toBeHidden();
+    });
+  }
+
+  async assertWizardElementsOnly() {
+    await this.step(
+      'Assert header shows only "Huntd" logo and "Profile"',
+      async () => {
+        await expect(this.root.locator("img, svg").first()).toBeVisible();
+        await expect(this.userMenu.profileButton).toBeVisible();
+        await expect(this.nav.candidatesLink).toHaveCount(0);
+        await expect(this.nav.jobsLink).toHaveCount(0);
+        await expect(this.nav.chatsLink).toHaveCount(0);
+      },
+    );
+  }
 }

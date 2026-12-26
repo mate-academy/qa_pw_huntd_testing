@@ -40,4 +40,36 @@ export class UserMenuComponent extends BaseComponent {
       await expect(this.signOutButton).toBeVisible();
     });
   }
+
+  option(name) {
+    return this.root.getByText(name, { exact: true });
+  }
+
+  async clickOption(name) {
+    await this.step(`Click "${name}" in the profile menu`, async () => {
+      await this.option(name).click();
+    });
+  }
+
+  async assertOptionsVisible(names) {
+    await this.step(
+      `Assert profile menu options: ${names.join(", ")}`,
+      async () => {
+        for (const name of names) {
+          await expect(this.option(name)).toBeVisible();
+        }
+      },
+    );
+  }
+
+  async assertOptionsHidden(names) {
+    await this.step(
+      `Assert options are not in the menu: ${names.join(", ")}`,
+      async () => {
+        for (const name of names) {
+          await expect(this.option(name)).toBeHidden();
+        }
+      },
+    );
+  }
 }

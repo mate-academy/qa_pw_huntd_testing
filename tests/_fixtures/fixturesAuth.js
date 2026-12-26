@@ -8,6 +8,7 @@ import { ForgotPasswordPage } from "../../src/ui/pages/auth/ForgotPasswordPage";
 import { ChatsPage } from "../../src/ui/pages/ChatsPage";
 import { CandidateProfilePage } from "../../src/ui/pages/profile/CandidateProfilePage";
 import { RecruiterProfilePage } from "../../src/ui/pages/profile/RecruiterProfilePage";
+import { SettingsPage } from "../../src/ui/pages/profile/SettingsPage";
 
 export const test = base.extend({
   signInPage: async ({ page }, use) => {
@@ -28,6 +29,10 @@ export const test = base.extend({
   chatsPage: async ({ page }, use) => {
     const chatsPage = new ChatsPage(page);
     await use(chatsPage);
+  },
+
+  settingsPage: async ({ page }, use) => {
+    await use(new SettingsPage(page));
   },
 
   forgotPasswordPage: async ({ page }, use) => {
