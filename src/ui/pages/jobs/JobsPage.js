@@ -131,13 +131,19 @@ export class JobsPage extends BasePage {
 
   async clickAddJobManually() {
     await this.step('Click "Add job manualy" option', async () => {
-      await this.addJobManuallyOption.click();
+      await expect(async () => {
+        await this.postJobButton.hover();
+        await this.addJobManuallyOption.click({ timeout: 5000 });
+      }).toPass({ timeout: 30000 });
     });
   }
 
   async clickImportJobs() {
     await this.step('Click "Import jobs from ATS" option', async () => {
-      await this.importJobsOption.click();
+      await expect(async () => {
+        await this.postJobButton.hover();
+        await this.importJobsOption.click({ timeout: 5000 });
+      }).toPass({ timeout: 30000 });
     });
   }
 
