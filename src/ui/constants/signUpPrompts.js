@@ -15,6 +15,11 @@ export const SIGN_UP_PROMPTS = {
       "Create a profile first. It will help us to reach you back when candidates apply to your job",
     action: "Sign up",
   },
+  START_CHAT: {
+    title: "Let's create a profile",
+    message: "Create a profile to connect and chat with candidates",
+    action: "Sign up",
+  },
 };
 
 export const JOB_LIST_PAGES = [

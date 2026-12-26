@@ -6,5 +6,5 @@ test("TC-CAND-NSU-002: Candidates list is not displayed for not signed in user",
 }) => {
   await candidatesPage.open();
   await candidatesPage.assertCounterVisible();
-  await expect(page.locator('[class*="CandidateCard"]')).toHaveCount(0);
+  await expect(page.locator('[class*="CandidateProfileCard"]')).toHaveCount(0);
 });
