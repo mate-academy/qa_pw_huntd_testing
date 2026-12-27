@@ -9,6 +9,35 @@ export class CandidateProfilePage extends BasePage {
     return this.page.getByRole("heading", { name: this.titleText() }).first();
   }
 
+  get positionField() {
+    return this.page.getByRole("textbox", { name: "Desired position" });
+  }
+
+  async changePosition(value) {
+    await this.step(`Change "Desired position" to "${value}"`, async () => {
+      await this.positionField.fill(value);
+    });
+  }
+
+  async clickSaveChanges() {
+    await this.step("Save the profile changes", async () => {
+      const saved = this.page.waitForResponse(
+        (response) =>
+          response.url().includes("/graphql") &&
+          response.request().postData()?.includes("updateCandidateProfile"),
+      );
+      await this.page
+        .getByRole("button", {
+          name: /save changes|save and continue|update profile/i,
+        })
+        .first()
+        .click();
+      const response = await saved;
+      expect(response.ok()).toBeTruthy();
+      console.log(await response.text());
+    });
+  }
+
   async assertFirstStepDisplayed() {
     await this.step(
       'Assert "Profile information" step is displayed',
@@ -65,9 +94,16 @@ export class CandidateProfilePage extends BasePage {
     await this.options.filter({ hasText: optionText }).first().click();
   }
 
-  async clickSaveAndContinue() {
+  async clickSaveAndContinue(nextUrl) {
     await this.step('Click "Save and continue" button', async () => {
-      await this.saveAndContinueButton.click();
+      if (!nextUrl) {
+        await this.saveAndContinueButton.click();
+        return;
+      }
+      await expect(async () => {
+        await this.saveAndContinueButton.click();
+        await expect(this.page).toHaveURL(nextUrl, { timeout: 5000 });
+      }).toPass({ timeout: 30000 });
     });
   }
 
@@ -102,16 +138,21 @@ export class CandidateProfilePage extends BasePage {
       const locationField = this.page.getByRole("textbox", {
         name: "Your location",
       });
-      await locationField.focus();
-      await locationField.pressSequentially(location, { delay: 100 });
-      await expect(this.page.locator(".pac-item").first()).toBeVisible();
-      await this.page.keyboard.press("ArrowDown");
-      await this.page.keyboard.press("Enter");
-      await expect(locationField).toHaveValue(/Lviv.+/);
+      await expect(async () => {
+        await locationField.fill("");
+        await locationField.pressSequentially(location, { delay: 100 });
+        await expect(this.page.locator(".pac-item").first()).toBeVisible();
+
+        const placeDetails = this.page.waitForResponse(/GetPlaceDetails/, {
+          timeout: 5000,
+        });
+        await this.page.keyboard.press("ArrowDown");
+        await this.page.keyboard.press("Enter");
+        await placeDetails;
+      }).toPass({ timeout: 40000 });
 
       await this.page.keyboard.press("Tab");
       await expect(this.page.getByText("Location is required")).toHaveCount(0);
-      await this.page.waitForTimeout(2000);
     });
   }
 

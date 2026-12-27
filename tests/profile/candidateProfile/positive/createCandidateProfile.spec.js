@@ -12,7 +12,9 @@ test("TC-CPROF-SU-016: Create a candidate profile and activate it", async ({
   await expect(page).toHaveURL(/\/profile\/candidate\/job-expectations/);
 
   await candidateProfilePage.fillExpectationsStep(PROFILE_DATA);
-  await candidateProfilePage.clickSaveAndContinue();
+  await candidateProfilePage.clickSaveAndContinue(
+    /\/profile\/candidate\/experience/,
+  );
   await expect(page).toHaveURL(/\/profile\/candidate\/experience/);
 
   await candidateProfilePage.addWorkplaceManually(PROFILE_DATA.workplace);

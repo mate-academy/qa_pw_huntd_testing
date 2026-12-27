@@ -9,6 +9,8 @@ import { ChatsPage } from "../../src/ui/pages/ChatsPage";
 import { CandidateProfilePage } from "../../src/ui/pages/profile/CandidateProfilePage";
 import { RecruiterProfilePage } from "../../src/ui/pages/profile/RecruiterProfilePage";
 import { SettingsPage } from "../../src/ui/pages/profile/SettingsPage";
+import { ProfileFacade } from "../../src/ui/facades/ProfileFacade";
+import { PROFILE_DATA } from "../../src/ui/constants/candidateProfile";
 
 export const test = base.extend({
   signInPage: async ({ page }, use) => {
@@ -81,6 +83,14 @@ export const test = base.extend({
     const user = new UserBuilder().build();
     await new AuthFacade(page).registerUser(user);
     await new ChooseProfilePage(page).chooseCandidate();
+    await use(user);
+  },
+
+  activeCandidate: async ({ page }, use) => {
+    const user = new UserBuilder().build();
+    await new AuthFacade(page).registerUser(user);
+    await new ChooseProfilePage(page).chooseCandidate();
+    await new ProfileFacade(page).completeCandidateProfile(PROFILE_DATA);
     await use(user);
   },
 
