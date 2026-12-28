@@ -51,4 +51,16 @@ export class ForgotPasswordPage extends BasePage {
       await this.signInLink.click();
     });
   }
+
+  async clickSendCode() {
+    await this.step('Click "Send code" button', async () => {
+      await this.sendCodeButton.click();
+    });
+  }
+
+  async assertMessageVisible(text) {
+    await this.step(`Assert "${text}" message is visible`, async () => {
+      await expect(this.page.getByText(text, { exact: true })).toBeVisible();
+    });
+  }
 }

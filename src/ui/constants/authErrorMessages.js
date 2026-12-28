@@ -5,3 +5,5 @@ export const WRONG_CREDENTIALS = `Wrong credentials`;
 export const EMPTY_REPEAT_PASSWORD = `Please repeat your password`;
 export const PASSWORDS_DO_NOT_MATCH = `Please make sure your passwords match`;
 export const EMAIL_ALREADY_TAKEN = `Email is already taken.`;
+export const FORGOT_PASSWORD_SENT = `We sent you a link to reset your password by email`;
+export const FORGOT_PASSWORD_UNKNOWN_EMAIL = `forgot_password_invalid_email`;

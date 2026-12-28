@@ -51,4 +51,31 @@ export class SignInPage extends BaseAuthPage {
       );
     });
   }
+
+  socialButton(provider) {
+    return this.page
+      .locator('button[class*="socialButton"]')
+      .filter({ has: this.page.locator(`svg.icon-${provider.icon}`) });
+  }
+
+  async assertSocialButtonVisible(provider) {
+    await this.step(`Assert "${provider.name}" button is visible`, async () => {
+      await expect(this.socialButton(provider)).toBeVisible();
+    });
+  }
+
+  async clickSocialButton(provider) {
+    return await this.step(`Click "${provider.name}" button`, async () => {
+      const popup = this.page.waitForEvent("popup");
+      const navigation = this.page.waitForURL(provider.domain);
+      await this.socialButton(provider).click();
+
+      const target = await Promise.race([
+        popup,
+        navigation.then(() => this.page),
+      ]);
+      await target.waitForURL(provider.domain);
+      return target;
+    });
+  }
 }
