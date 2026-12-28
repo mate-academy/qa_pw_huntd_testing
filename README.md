@@ -6,6 +6,8 @@ To see the description of the task assignment [follow the link](https://github.c
 
 This repository contains a test automation framework for the [Huntd](https://huntd.tech/) application testing.
 
+The tests are written with Playwright (JavaScript, ES modules) and the results are shown in an Allure report.
+
 # How to use this project
 
 ## Installation steps
@@ -30,6 +32,39 @@ npx playwright install
 ```bash
 npm install -g allure-commandline
 ```
+
+## Project structure
+
+```text
+src/api/                      API calls used for test preconditions (sign up through GraphQL)
+src/ui/pages/                 Page Objects (one class per page)
+src/ui/components/            Reusable components (header, footer, filters, job card, modals, form fields)
+src/ui/facades/               Facades: AuthFacade (register a user), ProfileFacade (complete the profile steps)
+src/ui/constants/             Texts, URLs and test data
+src/common/testData/builders/ UserBuilder (builds test users with unique emails)
+src/common/helpers/           Helpers (Allure hierarchy, test case priority)
+src/common/logger/            Logger
+tests/_fixtures/              Playwright fixtures (signed in candidate, recruiter and others)
+tests/                        Tests, grouped in folders: parentSuite / suite / subSuite
+docs/                         Test coverage and the list of found bugs
+```
+
+## Design
+
+- **OOP and Composition:** pages are built from components (for example the header and the footer are parts of every page).
+- **Facade:** `AuthFacade` and `ProfileFacade` hide long flows (registration, filling the profile steps) behind one method.
+- **Builder:** `UserBuilder` creates users with unique emails for each test.
+- **Composite:** the footer is made of link-list components.
+- **Fixtures:** a test asks for `signedInRecruiter`, `signedInCandidate` or `activeCandidate` and gets a ready user.
+- **API pre-conditions:** users are registered through the GraphQL `signUp` request (`src/api/UserApi.js`), so the browser does not fill the sign up form in every test. The sign up form itself is tested in `tests/authentication/signUp`.
+- **Allure:** the suites come from the folder names, and every test has a `priority` label (High / Medium / Low) taken from the test case.
+
+## Test cases and coverage
+
+Every test title starts with the test case ID (for example `TC-AUTH-016`).
+
+- What is covered, what is not automated and why: [docs/test-coverage.md](docs/test-coverage.md)
+- Bugs found on the site: [docs/bugs.md](docs/bugs.md)
 
 ## How to run the tests
 
@@ -82,7 +117,7 @@ npm run allure:generate
 npm run allure:open
 ```
 
-The report is created in the `allure-report` folder. Run `npm test` again before generating a new report, so that the report shows only the latest run.
+The report is created in the `allure-report` folder. Run `npm test` again before generating a new report, so that the report shows only the latest run. (If you start the tests with `npx playwright test`, delete the `allure-results` folder first, otherwise the report will also contain the old runs.)
 
 ## How to run the tests in Docker
 
@@ -117,3 +152,7 @@ The workflow `.github/workflows/tests.yml` runs on every push to `task_solution`
 3. **deploy**: publishes the report to GitHub Pages.
 
 The report link is shown in the `deploy` job of each run. The raw `allure-results` are kept as an artifact of the run for 14 days.
+
+## AI assistance
+
+The test cases and the code were written with the help of an AI assistant (Claude). I managed, ran, debugged and reviewed all tests myself.
