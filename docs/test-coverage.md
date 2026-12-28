@@ -7,7 +7,7 @@ Test cases were written in Asana (private project "Huntd application testing Pro
 
 |                                                             | Count                    |
 | ----------------------------------------------------------- | ------------------------ |
-| Automated tests in the suite (`npx playwright test --list`) | 278                      |
+| Automated tests in the suite (`npx playwright test --list`) | 277                      |
 | Distinct case IDs in the tests                              | 183                      |
 | Cases from Asana with an automated test                     | 176                      |
 | Extra cases written by me (not in Asana)                    | 7                        |
@@ -57,8 +57,8 @@ Several case IDs run more than one test (for example one test per social provide
 | TC-AUTH-015: Email part before @ longer than 64 characters      | Site shows a raw technical error instead of "Wrong email". Decision pending (test with `test.fail` or leave as a bug) |
 | TC-JOBS-SU-002: Apply for a job with "1-Click apply"            | Sends a real application to a real company                                                                            |
 | TC-CAND-RSU-007: Selected filters are kept after page reload    | Unstable: the "technologies" search request of the site sometimes never finishes                                      |
-| TC-CAND-RSU-008: Job experience filter options are displayed    | Not written yet                                                                                                       |
-| TC-FCOMP-NSU-001, 003, 004, 005                                 | Not written yet (only 002 exists)                                                                                     |
+| TC-CAND-RSU-008: Job experience filter options are displayed    | Low risk (simple display check), not needed now                                                                       |
+| TC-FCOMP-NSU-001, 003, 004, 005                                 | Low risk (simple display and navigation checks), not needed now (only 002 is automated)                               |
 
 ## How the tests are built
 
