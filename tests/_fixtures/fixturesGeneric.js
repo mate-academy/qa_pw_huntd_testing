@@ -1,6 +1,7 @@
 import { test as base } from "@playwright/test";
 import * as allure from "allure-js-commons";
 import { parseTestTreeHierarchy } from "../../src/common/helpers/allureHelpers";
+import { getPriority } from "../../src/common/helpers/priority";
 import { Logger } from "../../src/common/logger/Logger";
 
 export const test = base.extend({
@@ -20,6 +21,7 @@ export const test = base.extend({
       if (subSuite) {
         await allure.subSuite(subSuite);
       }
+      await allure.label("priority", getPriority(testInfo.title));
 
       await use();
     },
