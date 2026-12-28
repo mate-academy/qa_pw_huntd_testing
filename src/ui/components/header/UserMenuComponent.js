@@ -31,7 +31,12 @@ export class UserMenuComponent extends BaseComponent {
 
   async clickSignOut() {
     await this.step(`Click "Sign out" button`, async () => {
-      await this.signOutButton.click();
+      await expect(async () => {
+        if (!(await this.signOutButton.isVisible())) {
+          await this.profileButton.click();
+        }
+        await this.signOutButton.click({ timeout: 5000 });
+      }).toPass({ timeout: 30000 });
     });
   }
 
