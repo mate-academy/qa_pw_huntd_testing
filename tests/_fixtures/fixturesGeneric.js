@@ -21,7 +21,10 @@ export const test = base.extend({
       if (subSuite) {
         await allure.subSuite(subSuite);
       }
-      await allure.label("priority", getPriority(testInfo.title));
+
+      const priority = getPriority(testInfo.title);
+      await allure.label("priority", priority);
+      await allure.tag(`Priority: ${priority}`);
 
       await use();
     },
