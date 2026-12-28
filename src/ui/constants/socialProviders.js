@@ -6,5 +6,5 @@ export const SOCIAL_PROVIDERS = [
     icon: "linkedin",
     domain: /linkedin\.com/,
   },
-  { id: "TC-AUTH-027", name: "GitHub", icon: "github", domain: g },
+  { id: "TC-AUTH-027", name: "GitHub", icon: "github", domain: /github\.com/ },
 ];
