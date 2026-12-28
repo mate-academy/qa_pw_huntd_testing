@@ -48,7 +48,7 @@ export const test = base.extend({
     const context = await browser.newContext({ baseURL });
     const page = await context.newPage();
     const authFacade = new AuthFacade(page);
-    await authFacade.registerUser(user);
+    await authFacade.registerUserViaApi(user);
     await context.close();
 
     await use(user);
@@ -59,7 +59,7 @@ export const test = base.extend({
 
     const context = await browser.newContext({ baseURL });
     const page = await context.newPage();
-    await new AuthFacade(page).registerUser(user);
+    await new AuthFacade(page).registerUserViaApi(user);
     await new ChooseProfilePage(page).chooseCandidate();
     await context.close();
 
@@ -68,27 +68,27 @@ export const test = base.extend({
 
   signedInUser: async ({ page }, use) => {
     const user = new UserBuilder().build();
-    await new AuthFacade(page).registerUser(user);
+    await new AuthFacade(page).registerUserViaApi(user);
     await use(user);
   },
 
   signedInRecruiter: async ({ page }, use) => {
     const user = new UserBuilder().build();
-    await new AuthFacade(page).registerUser(user);
+    await new AuthFacade(page).registerUserViaApi(user);
     await new ChooseProfilePage(page).chooseRecruiter();
     await use(user);
   },
 
   signedInCandidate: async ({ page }, use) => {
     const user = new UserBuilder().build();
-    await new AuthFacade(page).registerUser(user);
+    await new AuthFacade(page).registerUserViaApi(user);
     await new ChooseProfilePage(page).chooseCandidate();
     await use(user);
   },
 
   activeCandidate: async ({ page }, use) => {
     const user = new UserBuilder().build();
-    await new AuthFacade(page).registerUser(user);
+    await new AuthFacade(page).registerUserViaApi(user);
     await new ChooseProfilePage(page).chooseCandidate();
     await new ProfileFacade(page).completeCandidateProfile(PROFILE_DATA);
     await use(user);

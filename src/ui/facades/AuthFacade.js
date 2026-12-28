@@ -1,5 +1,6 @@
 import { SignUpPage } from "../pages/auth/SignUpPage";
 import { ChooseProfilePage } from "../pages/profile/ChooseProfilePage";
+import { UserApi } from "../../api/UserApi";
 import { testStep } from "../../common/helpers/pw";
 
 export class AuthFacade {
@@ -16,6 +17,18 @@ export class AuthFacade {
       async () => {
         await this.signUpPage.open();
         await this.signUpPage.signUp(user);
+        await this.chooseProfilePage.assertOpened();
+      },
+      this.userId,
+    );
+  }
+
+  async registerUserViaApi(user) {
+    await testStep(
+      "Register user via API",
+      async () => {
+        await new UserApi(this.page.context().request).signUp(user);
+        await this.chooseProfilePage.open();
         await this.chooseProfilePage.assertOpened();
       },
       this.userId,
