@@ -56,7 +56,12 @@ export class TopCompaniesPage extends BasePage {
 
   async clickCompany(slug) {
     await this.step(`Click "${slug}" company`, async () => {
-      await this.companyLink(slug).first().click();
+      await expect(async () => {
+        await this.companyLink(slug).first().click();
+        await expect(this.page).toHaveURL(new RegExp(`/jobs/company/${slug}`), {
+          timeout: 5000,
+        });
+      }).toPass({ timeout: 30000 });
     });
   }
 }
