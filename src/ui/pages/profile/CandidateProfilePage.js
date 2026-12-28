@@ -1,5 +1,6 @@
 import { expect } from "@playwright/test";
 import { BasePage } from "../BasePage";
+import { PROFILE_URLS } from "../../constants/candidateProfile";
 
 export class CandidateProfilePage extends BasePage {
   _url = "/profile/candidate";
@@ -34,7 +35,6 @@ export class CandidateProfilePage extends BasePage {
         .click();
       const response = await saved;
       expect(response.ok()).toBeTruthy();
-      console.log(await response.text());
     });
   }
 
@@ -144,12 +144,12 @@ export class CandidateProfilePage extends BasePage {
         await expect(this.page.locator(".pac-item").first()).toBeVisible();
 
         const placeDetails = this.page.waitForResponse(/GetPlaceDetails/, {
-          timeout: 5000,
+          timeout: 15000,
         });
         await this.page.keyboard.press("ArrowDown");
         await this.page.keyboard.press("Enter");
         await placeDetails;
-      }).toPass({ timeout: 40000 });
+      }).toPass({ timeout: 45000 });
 
       await this.page.keyboard.press("Tab");
       await expect(this.page.getByText("Location is required")).toHaveCount(0);
@@ -213,6 +213,275 @@ export class CandidateProfilePage extends BasePage {
       );
       await expect(
         this.page.getByText("Congrats, your Hunter profile is all set!"),
+      ).toBeVisible();
+    });
+  }
+
+  async assertUrl(url) {
+    await this.step("Assert the page URL", async () => {
+      await expect(this.page).toHaveURL(url);
+    });
+  }
+
+  async assertErrors(messages) {
+    await this.step("Assert validation messages are displayed", async () => {
+      for (const message of messages) {
+        await expect(
+          this.page.getByText(message, { exact: true }),
+        ).toBeVisible();
+      }
+    });
+  }
+
+  async assertDraftStatus() {
+    await this.step('Assert "Draft" profile status in the header', async () => {
+      await expect(this.header.root.getByText(/Draft/)).toBeVisible();
+    });
+  }
+
+  async assertExpectationsDisplayed() {
+    await this.step('Assert "Expectations" step is displayed', async () => {
+      await expect(
+        this.page.getByText(/specializes only on Full-time jobs/i),
+      ).toBeVisible();
+      await expect(
+        this.page.getByRole("button", { name: "Annual" }),
+      ).toHaveClass(/ctive/);
+      await expect(
+        this.page.getByRole("button", { name: "Monthly" }),
+      ).toBeVisible();
+      await expect(
+        this.page.getByRole("checkbox", { name: "Remote" }),
+      ).toBeChecked();
+      await expect(
+        this.page.getByRole("checkbox", { name: "Office" }),
+      ).not.toBeChecked();
+    });
+  }
+
+  async assertExperienceOptionsDisplayed() {
+    await this.step(
+      'Assert "Job experience" options are displayed',
+      async () => {
+        await expect(
+          this.page.getByText("Job experience").first(),
+        ).toBeVisible();
+        await expect(
+          this.page.getByRole("button", { name: /Upload from LinkedIn/i }),
+        ).toBeVisible();
+        await expect(
+          this.page.getByRole("button", { name: "Add manually" }),
+        ).toBeVisible();
+      },
+    );
+  }
+
+  async clickAddManually() {
+    await this.step('Click "Add manually" button', async () => {
+      await this.page.getByRole("button", { name: "Add manually" }).click();
+    });
+  }
+
+  async assertWorkplaceFormDisplayed() {
+    await this.step("Assert the job experience form is displayed", async () => {
+      await expect(
+        this.page.getByRole("textbox", { name: "Role" }),
+      ).toBeVisible();
+      await expect(
+        this.page.getByRole("textbox", { name: "Company name" }),
+      ).toBeVisible();
+      await expect(
+        this.page.getByRole("textbox", { name: "Year" }),
+      ).toBeVisible();
+      await expect(this.page.getByText(/working here/i)).toBeVisible();
+      await expect(
+        this.page.getByRole("textbox", { name: /Achievements/ }),
+      ).toBeVisible();
+      await expect(
+        this.page.getByRole("button", { name: "Save", exact: true }),
+      ).toBeVisible();
+      await expect(
+        this.page.getByRole("button", { name: "Cancel" }),
+      ).toBeVisible();
+    });
+  }
+
+  async assertWorkplaceAdded({ role, company, startYear }) {
+    await this.step(
+      "Assert the job experience is added to the list",
+      async () => {
+        await expect(
+          this.page.getByText(company, { exact: true }),
+        ).toBeVisible();
+        await expect(this.page.getByText(role, { exact: true })).toBeVisible();
+        await expect(this.page.getByText(new RegExp(startYear))).toBeVisible();
+        await expect(
+          this.page.getByText(
+            /Company names and experience descriptions will be hidden/,
+          ),
+        ).toBeVisible();
+      },
+    );
+  }
+
+  async assertBioDisplayed() {
+    await this.step('Assert "Bio" step is displayed', async () => {
+      for (const link of [
+        "Frontend Engineer",
+        "Mobile Engineer",
+        "Backend Engineer",
+      ]) {
+        await expect(this.page.getByRole("link", { name: link })).toBeVisible();
+      }
+      await expect(
+        this.page.getByRole("textbox", { name: /Achievements/ }),
+      ).toBeVisible();
+      await expect(
+        this.page.getByRole("textbox", { name: /Expectations from work/ }),
+      ).toBeVisible();
+    });
+  }
+
+  async assertFeedbackDetails() {
+    await this.step("Assert the Feedback page elements", async () => {
+      await expect(this.page).toHaveURL(PROFILE_URLS.feedback);
+      await expect(
+        this.page.getByText("Congrats, your Hunter profile is all set!"),
+      ).toBeVisible();
+      await expect(
+        this.page.getByText(/How would you rate your experience/i),
+      ).toBeVisible();
+      await expect(
+        this.page.getByText(
+          /How can we make the profile creation process better/i,
+        ),
+      ).toBeVisible();
+      await expect(
+        this.page.getByRole("button", { name: "Send" }),
+      ).toBeVisible();
+      await expect(this.header.root.getByText(/In review/)).toBeVisible();
+    });
+  }
+
+  async openPreview() {
+    await this.step("Open the candidate profile preview", async () => {
+      await this.page.goto("/profile-preview/candidate", {
+        waitUntil: "domcontentloaded",
+      });
+    });
+  }
+
+  async assertContactsDisplayed() {
+    await this.step(
+      'Assert "Contact Information" page is displayed',
+      async () => {
+        await expect(
+          this.page.getByRole("heading", { name: "Contact Information" }),
+        ).toBeVisible();
+        await expect(
+          this.page.getByText(/can be viewed by a particular hiring manager/i),
+        ).toBeVisible();
+        await expect(
+          this.page.getByRole("button", { name: "NFT avatar", exact: true }),
+        ).toBeVisible();
+        await expect(
+          this.page.getByRole("button", { name: "Usual avatar", exact: true }),
+        ).toBeVisible();
+        await expect(
+          this.page.getByRole("button", { name: /Choose NFT avatar/ }),
+        ).toBeVisible();
+        await expect(
+          this.page.getByRole("textbox", {
+            name: /Wallet address to receive free NFT/,
+          }),
+        ).toBeVisible();
+        await expect(
+          this.page.getByRole("textbox", { name: "First name" }),
+        ).toBeVisible();
+        await expect(
+          this.page.getByRole("textbox", { name: "Last name" }),
+        ).toBeVisible();
+        await expect(this.page.getByText("CV file/PDF")).toBeVisible();
+        await expect(this.page.getByText("Attach CV")).toBeVisible();
+        await expect(
+          this.page.getByRole("textbox", { name: "Linkedin (optional)" }),
+        ).toBeVisible();
+        await expect(
+          this.page.getByRole("textbox", { name: "Behance (optional)" }),
+        ).toBeVisible();
+        await expect(
+          this.page.getByRole("textbox", { name: "GitHub (optional)" }),
+        ).toBeVisible();
+        await expect(
+          this.page.getByRole("button", { name: "Activate profile" }),
+        ).toBeVisible();
+        await expect(
+          this.page.getByRole("button", { name: "Preview profile" }),
+        ).toBeVisible();
+      },
+    );
+  }
+
+  async assertPreviewDisplayed(data, email) {
+    await this.step("Assert the profile preview is displayed", async () => {
+      await expect(
+        this.page.getByRole("heading", { name: data.position, level: 1 }),
+      ).toBeVisible();
+      await expect(this.page.getByText("Ukraine, Lviv")).toBeVisible();
+      await expect(this.page.getByText(data.experience).first()).toBeVisible();
+      await expect(
+        this.page.getByText(/\$200k \(\$16\.7k \/ month\)/),
+      ).toBeVisible();
+      await expect(
+        this.page.getByText(data.englishLevel).first(),
+      ).toBeVisible();
+
+      await expect(this.page.getByText("In review").first()).toBeVisible();
+      await expect(
+        this.page.getByText(/Review takes up to 24 hours/i),
+      ).toBeVisible();
+      await expect(
+        this.page.getByRole("link", { name: "Edit profile" }),
+      ).toBeVisible();
+
+      await expect(
+        this.page.getByText("Achievements / Key results"),
+      ).toBeVisible();
+      await expect(this.page.getByText(data.achievements)).toBeVisible();
+      await expect(this.page.getByText("Core technical skills")).toBeVisible();
+      for (const skill of data.skills) {
+        await expect(this.page.getByText(skill, { exact: true })).toBeVisible();
+      }
+      await expect(this.page.getByText("Considering roles")).toBeVisible();
+      await expect(
+        this.page.getByText(data.role, { exact: true }).first(),
+      ).toBeVisible();
+      await expect(this.page.getByText("Ready to work")).toBeVisible();
+      await expect(this.page.getByText("Remotely")).toBeVisible();
+
+      await expect(
+        this.page.getByText(data.workplace.company, { exact: true }).first(),
+      ).toBeVisible();
+      await expect(
+        this.page.getByText(data.workplace.role, { exact: true }).first(),
+      ).toBeVisible();
+      await expect(
+        this.page.getByText(/Jan 2020 - current time/),
+      ).toBeVisible();
+
+      await expect(
+        this.page.getByText(`${data.firstName} ${data.lastName}`, {
+          exact: true,
+        }),
+      ).toBeVisible();
+      await expect(this.page.getByRole("link", { name: email })).toBeVisible();
+      await expect(
+        this.page.getByRole("link", {
+          name: /^https:\/\/huntd\.tech\/candidate\//,
+        }),
+      ).toBeVisible();
+      await expect(
+        this.page.getByRole("button", { name: "Copy profile link" }),
       ).toBeVisible();
     });
   }

@@ -103,4 +103,8 @@ export const test = base.extend({
     const recruiterProfilePage = new RecruiterProfilePage(page);
     await use(recruiterProfilePage);
   },
+
+  profileFacade: async ({ page }, use) => {
+    await use(new ProfileFacade(page));
+  },
 });
