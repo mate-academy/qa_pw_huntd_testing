@@ -242,4 +242,25 @@ export class HomePage extends BasePage {
       await this.assertHowItWorks();
     });
   }
+
+  async assertSocialButtonVisible(provider) {
+    await this.step(`Assert "${provider.name}" button is visible`, async () => {
+      await expect(this.socialButton(provider.icon)).toBeVisible();
+    });
+  }
+
+  async openSocialProvider(provider) {
+    return await this.step(`Click "${provider.name}" button`, async () => {
+      const popup = this.page.waitForEvent("popup");
+      const navigation = this.page.waitForURL(provider.domain);
+      await this.socialButton(provider.icon).click();
+
+      const target = await Promise.race([
+        popup,
+        navigation.then(() => this.page),
+      ]);
+      await target.waitForURL(provider.domain);
+      return target;
+    });
+  }
 }

@@ -37,6 +37,10 @@ export class JobsPage extends BasePage {
     });
   }
 
+  get firstJobCard() {
+    return new JobCardComponent(this.page, this.jobCards.first(), this.userId);
+  }
+
   get viewMoreButton() {
     return this.page.getByRole("button", { name: "View more" });
   }
