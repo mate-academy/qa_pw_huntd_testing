@@ -125,6 +125,16 @@ export class CandidateProfilePage extends BasePage {
 
   async fillExpectationsStep({ salary, experience, englishLevel, location }) {
     await this.step('Fill the "Expectations" step', async () => {
+      const locationField = this.page.getByRole("textbox", {
+        name: "Your location",
+      });
+      await expect(async () => {
+        if (!(await locationField.isVisible())) {
+          await this.page.reload({ waitUntil: "domcontentloaded" });
+        }
+        await expect(locationField).toBeVisible({ timeout: 15000 });
+      }).toPass({ timeout: 60000 });
+
       const salaryField = this.page.getByRole("textbox", {
         name: /Desired base salary/,
       });
@@ -135,25 +145,37 @@ export class CandidateProfilePage extends BasePage {
       await this.chooseFromDropdown("Job experience", experience);
       await this.chooseFromDropdown("English level", englishLevel);
 
-      const locationField = this.page.getByRole("textbox", {
-        name: "Your location",
-      });
       const suggestion = this.page.locator(".pac-item").first();
-      await expect(async () => {
-        const alreadySelected =
-          (await locationField.inputValue()) === location &&
-          !(await suggestion.isVisible());
-        if (alreadySelected) {
-          return;
+
+      let detailsLoaded = false;
+      const onResponse = (response) => {
+        if (/GetPlaceDetails/.test(response.url())) {
+          detailsLoaded = true;
         }
-        await locationField.fill("");
-        await locationField.pressSequentially(location, { delay: 100 });
-        await expect(suggestion).toBeVisible();
-        await this.page.keyboard.press("ArrowDown");
-        await this.page.keyboard.press("Enter");
-        await expect(suggestion).toBeHidden({ timeout: 5000 });
-        await expect(locationField).toHaveValue(location, { timeout: 5000 });
-      }).toPass({ timeout: 45000 });
+      };
+      this.page.on("response", onResponse);
+
+      try {
+        await expect(async () => {
+          const alreadySelected =
+            detailsLoaded &&
+            (await locationField.inputValue()) === location &&
+            !(await suggestion.isVisible());
+          if (alreadySelected) {
+            return;
+          }
+          await locationField.fill("");
+          await locationField.pressSequentially(location, { delay: 100 });
+          await expect(suggestion).toBeVisible();
+          await this.page.keyboard.press("ArrowDown");
+          await this.page.keyboard.press("Enter");
+          await expect(suggestion).toBeHidden({ timeout: 5000 });
+          await expect(locationField).toHaveValue(location, { timeout: 5000 });
+          await expect.poll(() => detailsLoaded, { timeout: 10000 }).toBe(true);
+        }).toPass({ timeout: 45000 });
+      } finally {
+        this.page.off("response", onResponse);
+      }
 
       await this.page.keyboard.press("Tab");
       await expect(this.page.getByText("Location is required")).toHaveCount(0);

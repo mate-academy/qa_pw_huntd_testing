@@ -158,13 +158,18 @@ export class CandidateFiltersComponent extends BaseComponent {
     await this.step(
       `Type "${searchText}" and select "${optionText}" in the "${id}" filter`,
       async () => {
-        await this.control(id).click();
-        await this.root.locator(`#${id}`).pressSequentially(searchText, {
-          delay: 50,
-        });
-        await this.options
-          .filter({ hasText: new RegExp(`^${optionText}$`) })
-          .click();
+        const input = this.root.locator(`#${id}`);
+        await expect(async () => {
+          await this.control(id).click();
+          await input.fill("");
+          await input.pressSequentially(searchText, { delay: 50 });
+          await this.options
+            .filter({ hasText: new RegExp(`^${optionText}$`) })
+            .click({ timeout: 10000 });
+          await expect(this.chips.filter({ hasText: optionText })).toBeVisible({
+            timeout: 3000,
+          });
+        }).toPass({ timeout: 45000 });
         await this.page.keyboard.press("Escape");
       },
     );

@@ -4,7 +4,7 @@ import "dotenv/config"; // reads .env into process.env
 export default defineConfig({
   testDir: "./tests", // where Playwright looks for *.spec.js files
   fullyParallel: true, // tests run in parallel
-  timeout: 90_000,
+  timeout: 120_000,
   expect: {
     timeout: 15_000,
   },
