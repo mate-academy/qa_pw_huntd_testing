@@ -48,14 +48,18 @@ export class CandidateFiltersComponent extends BaseComponent {
 
   async openSelect(id) {
     await this.step(`Open the "${id}" filter`, async () => {
-      await this.control(id).click();
+      await this.root.locator(`#${id}`).focus();
+      await this.page.keyboard.press("ArrowDown");
     });
   }
 
   async selectOption(id, text) {
     await this.step(`Select "${text}" in the "${id}" filter`, async () => {
-      await this.control(id).click();
-      await this.options.filter({ hasText: new RegExp(`^${text}$`) }).click();
+      await this.root.locator(`#${id}`).focus();
+      await this.page.keyboard.press("ArrowDown");
+      await this.options
+        .filter({ hasText: new RegExp(`^${text}$`, "i") })
+        .click();
       await this.page.keyboard.press("Escape");
     });
   }
@@ -124,5 +128,133 @@ export class CandidateFiltersComponent extends BaseComponent {
     await this.step(`Assert salary range is "${text}"`, async () => {
       await expect(this.salaryRange).toHaveText(text);
     });
+  }
+
+  get salaryHandles() {
+    return this.root.getByRole("slider");
+  }
+
+  get mapToggleLabel() {
+    return this.root.locator('[class*="Toggle_switch"]');
+  }
+
+  get mapToggleInput() {
+    return this.root.locator(
+      '[class*="TimezoneFilterInput_mapToggle"] input[type="checkbox"]',
+    );
+  }
+
+  get map() {
+    return this.root.locator(
+      '[class*="TimezoneInteractiveMap_timezoneMapContainer"]',
+    );
+  }
+
+  get timezoneRange() {
+    return this.root.getByText("[-12 Dateline] - [12 New Zealand]");
+  }
+
+  async searchAndSelect(id, searchText, optionText) {
+    await this.step(
+      `Type "${searchText}" and select "${optionText}" in the "${id}" filter`,
+      async () => {
+        await this.control(id).click();
+        await this.root.locator(`#${id}`).pressSequentially(searchText, {
+          delay: 50,
+        });
+        await this.options
+          .filter({ hasText: new RegExp(`^${optionText}$`) })
+          .click();
+        await this.page.keyboard.press("Escape");
+      },
+    );
+  }
+
+  async typeInFilter(id, searchText) {
+    await this.step(`Type "${searchText}" in the "${id}" filter`, async () => {
+      await this.control(id).click();
+      await this.root.locator(`#${id}`).pressSequentially(searchText, {
+        delay: 50,
+      });
+    });
+  }
+
+  async assertOptionDisplayed(optionText) {
+    await this.step(
+      `Assert "${optionText}" is in the suggestions`,
+      async () => {
+        await expect(
+          this.options.filter({ hasText: new RegExp(`^${optionText}$`) }),
+        ).toBeVisible();
+      },
+    );
+  }
+
+  async removeChip(text) {
+    await this.step(`Remove the "${text}" chip`, async () => {
+      await this.chips
+        .filter({ hasText: text })
+        .locator(".select__multi-value__remove")
+        .click();
+    });
+  }
+
+  async assertNoChip(text) {
+    await this.step(`Assert "${text}" chip is not displayed`, async () => {
+      await expect(this.chips.filter({ hasText: text })).toHaveCount(0);
+    });
+  }
+
+  async salaryValues() {
+    const text = await this.salaryRange.innerText();
+    const [min, max] = text.match(/\d+/g).map(Number);
+    return { text, min, max };
+  }
+
+  async moveSalaryHandle(index, key, times) {
+    await this.step(
+      `Press ${key} ${times} times on salary handle ${index + 1}`,
+      async () => {
+        const handle = this.salaryHandles.nth(index);
+        await handle.focus();
+        for (let i = 0; i < times; i++) {
+          await handle.press(key);
+        }
+      },
+    );
+  }
+
+  async clickMapToggle() {
+    await this.step('Click the "Show map" toggle', async () => {
+      await this.mapToggleLabel.click();
+    });
+  }
+
+  async assertMapShown(shown) {
+    await this.step(
+      `Assert the map is ${shown ? "shown" : "hidden"}`,
+      async () => {
+        if (shown) {
+          await expect(this.mapToggleInput).toBeChecked();
+          await expect(this.map).toBeVisible();
+        } else {
+          await expect(this.mapToggleInput).not.toBeChecked();
+          await expect(this.map).toBeHidden();
+        }
+      },
+    );
+  }
+
+  async assertTimezoneRangeShown(shown) {
+    await this.step(
+      `Assert the timezone range is ${shown ? "shown" : "hidden"}`,
+      async () => {
+        if (shown) {
+          await expect(this.timezoneRange).toBeVisible();
+        } else {
+          await expect(this.timezoneRange).toBeHidden();
+        }
+      },
+    );
   }
 }

@@ -25,3 +25,18 @@ export const ROLE_OPTIONS = [
   "UI/UX Design",
   "Data Science",
 ];
+
+export const EXPERIENCE_OPTIONS = [
+  "Less than 1 year",
+  "1+ years",
+  "3+ years",
+  "5+ years",
+];
+
+export const ENGLISH_OPTIONS = [
+  "Elementary +",
+  "Pre intermediate +",
+  "Intermediate +",
+  "Upper intermediate +",
+  "Advanced",
+];
