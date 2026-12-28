@@ -138,17 +138,21 @@ export class CandidateProfilePage extends BasePage {
       const locationField = this.page.getByRole("textbox", {
         name: "Your location",
       });
+      const suggestion = this.page.locator(".pac-item").first();
       await expect(async () => {
+        const alreadySelected =
+          (await locationField.inputValue()) === location &&
+          !(await suggestion.isVisible());
+        if (alreadySelected) {
+          return;
+        }
         await locationField.fill("");
         await locationField.pressSequentially(location, { delay: 100 });
-        await expect(this.page.locator(".pac-item").first()).toBeVisible();
-
-        const placeDetails = this.page.waitForResponse(/GetPlaceDetails/, {
-          timeout: 15000,
-        });
+        await expect(suggestion).toBeVisible();
         await this.page.keyboard.press("ArrowDown");
         await this.page.keyboard.press("Enter");
-        await placeDetails;
+        await expect(suggestion).toBeHidden({ timeout: 5000 });
+        await expect(locationField).toHaveValue(location, { timeout: 5000 });
       }).toPass({ timeout: 45000 });
 
       await this.page.keyboard.press("Tab");
