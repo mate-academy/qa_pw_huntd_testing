@@ -23,19 +23,47 @@ export class ProfileFacade {
         const last = STEPS.indexOf(lastStep);
 
         await profile.open();
-        await profile.fillRoleStep(data);
-        await profile.clickSaveAndContinue(PROFILE_URLS.expectations);
+
+        await testStep(
+          'Fill "Role" step and save',
+          async () => {
+            await profile.fillRoleStep(data);
+            await profile.clickSaveAndContinue(PROFILE_URLS.expectations);
+          },
+          this.userId,
+        );
+
         if (last >= 1) {
-          await profile.fillExpectationsStep(data);
-          await profile.clickSaveAndContinue(PROFILE_URLS.experience);
+          await testStep(
+            'Fill "Expectations" step and save',
+            async () => {
+              await profile.fillExpectationsStep(data);
+              await profile.clickSaveAndContinue(PROFILE_URLS.experience);
+            },
+            this.userId,
+          );
         }
+
         if (last >= 2) {
-          await profile.addWorkplaceManually(data.workplace);
-          await profile.clickSaveAndContinue(PROFILE_URLS.bio);
+          await testStep(
+            'Add workplace in the "Experience" step and save',
+            async () => {
+              await profile.addWorkplaceManually(data.workplace);
+              await profile.clickSaveAndContinue(PROFILE_URLS.bio);
+            },
+            this.userId,
+          );
         }
+
         if (last >= 3) {
-          await profile.fillBioStep(data);
-          await profile.clickSaveAndContinue(PROFILE_URLS.contacts);
+          await testStep(
+            'Fill "Bio" step and save',
+            async () => {
+              await profile.fillBioStep(data);
+              await profile.clickSaveAndContinue(PROFILE_URLS.contacts);
+            },
+            this.userId,
+          );
         }
       },
       this.userId,
@@ -47,10 +75,25 @@ export class ProfileFacade {
       "Complete and activate the candidate profile",
       async () => {
         const profile = this.candidateProfilePage;
+
         await this.completeUntil(data, "bio");
-        await profile.fillContacts(data);
-        await profile.clickActivateProfile();
-        await profile.assertFeedbackPage();
+
+        await testStep(
+          'Fill "Contacts" step',
+          async () => {
+            await profile.fillContacts(data);
+          },
+          this.userId,
+        );
+
+        await testStep(
+          "Activate the profile and check the feedback page",
+          async () => {
+            await profile.clickActivateProfile();
+            await profile.assertFeedbackPage();
+          },
+          this.userId,
+        );
       },
       this.userId,
     );
@@ -64,21 +107,42 @@ export class ProfileFacade {
         const last = RECRUITER_STEPS.indexOf(lastStep);
 
         await profile.open();
-        await profile.fillCompanyDetails(data);
-        await profile.clickSaveAndContinue(RECRUITER_URLS.contacts);
+
+        await testStep(
+          'Fill "Company" step and save',
+          async () => {
+            await profile.fillCompanyDetails(data);
+            await profile.clickSaveAndContinue(RECRUITER_URLS.contacts);
+          },
+          this.userId,
+        );
+
         if (last >= 1) {
-          await profile.fillContacts(data);
-          const sentToReview = this.page.waitForResponse(
-            (response) =>
-              response.url().includes("/graphql") &&
-              response
-                .request()
-                .postData()
-                ?.includes("sendRecruiterProfileToReview"),
+          await testStep(
+            'Fill "Contacts" step and send the profile to review',
+            async () => {
+              await profile.fillContacts(data);
+              const sentToReview = this.page.waitForResponse(
+                (response) =>
+                  response.url().includes("/graphql") &&
+                  response
+                    .request()
+                    .postData()
+                    ?.includes("sendRecruiterProfileToReview"),
+              );
+              await profile.clickSaveAndContinue();
+              await sentToReview;
+            },
+            this.userId,
           );
-          await profile.clickSaveAndContinue();
-          await sentToReview;
-          await profile.openPerfectCandidate();
+
+          await testStep(
+            'Open the "Perfect candidate" page',
+            async () => {
+              await profile.openPerfectCandidate();
+            },
+            this.userId,
+          );
         }
       },
       this.userId,
