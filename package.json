@@ -1,0 +1,33 @@
+{
+  "name": "qa_pw_huntd_testing",
+  "version": "1.0.0",
+  "description": "Playwright UI and API test automation framework for the Huntd application (huntd.tech) with Allure reporting",
+  "scripts": {
+    "pretest": "node -e \"require('fs').rmSync('allure-results', { recursive: true, force: true })\"",
+    "test": "npx playwright test",
+    "test:ui": "npx playwright test --ui",
+    "test:debug": "npx playwright test --debug",
+    "test:headed": "npx playwright test --headed",
+    "allure:generate": "allure generate allure-results --clean -o allure-report",
+    "allure:open": "allure open allure-report"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yuliia-nezdorovina-qa/qa_pw_huntd_testing.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/yuliia-nezdorovina-qa/qa_pw_huntd_testing/issues"
+  },
+  "homepage": "https://github.com/yuliia-nezdorovina-qa/qa_pw_huntd_testing#readme",
+  "devDependencies": {
+    "@faker-js/faker": "^10.6.0",
+    "@playwright/test": "^1.65.2",
+    "allure-js-commons": "^3.16.0",
+    "allure-playwright": "^3.16.0",
+    "dotenv": "^18.0.10"
+  }
+}
