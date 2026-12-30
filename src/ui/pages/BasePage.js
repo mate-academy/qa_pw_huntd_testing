@@ -94,4 +94,38 @@ export class BasePage {
       await expect(this.page.getByText(text)).toBeHidden();
     });
   }
+
+  async assertTextVisible(text, options = {}) {
+    await this.step(`Assert "${text}" text is visible`, async () => {
+      await expect(this.page.getByText(text, options).first()).toBeVisible();
+    });
+  }
+
+  async assertButtonVisible(name, options = {}) {
+    await this.step(`Assert "${name}" button is visible`, async () => {
+      await expect(
+        this.page.getByRole("button", { name, ...options }),
+      ).toBeVisible();
+    });
+  }
+
+  async assertTextboxVisible(name) {
+    await this.step(`Assert "${name}" field is visible`, async () => {
+      await expect(this.page.getByRole("textbox", { name })).toBeVisible();
+    });
+  }
+
+  async assertHeadingVisible(name, options = {}) {
+    await this.step(`Assert "${name}" heading is visible`, async () => {
+      await expect(
+        this.page.getByRole("heading", { name, ...options }),
+      ).toBeVisible();
+    });
+  }
+
+  async assertLinkVisible(name) {
+    await this.step(`Assert "${name}" link is visible`, async () => {
+      await expect(this.page.getByRole("link", { name })).toBeVisible();
+    });
+  }
 }
