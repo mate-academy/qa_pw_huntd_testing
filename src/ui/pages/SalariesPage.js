@@ -33,11 +33,20 @@ export class SalariesPage extends BasePage {
 
   async assertPageDisplayed() {
     await this.step("Assert salary page elements are displayed", async () => {
-      await expect(this.averageLabel).toBeVisible();
-      await expect(this.questionHeading).toBeVisible();
-      await expect(this.salaryText).toBeVisible();
-      await expect(this.latestJobsLabel).toBeVisible();
-      await expect(this.jobDetailsLinks.first()).toBeVisible();
+      await this.assertElementVisible(
+        this.averageLabel,
+        "average salary label",
+      );
+      await this.assertElementVisible(this.questionHeading, "question heading");
+      await this.assertElementVisible(this.salaryText, "salary text");
+      await this.assertElementVisible(
+        this.latestJobsLabel,
+        "latest jobs label",
+      );
+      await this.assertElementVisible(
+        this.jobDetailsLinks.first(),
+        "first job details link",
+      );
     });
   }
 

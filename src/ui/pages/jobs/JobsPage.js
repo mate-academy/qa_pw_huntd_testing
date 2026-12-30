@@ -51,20 +51,38 @@ export class JobsPage extends BasePage {
 
   async assertElementsVisible() {
     await this.step("Assert Jobs page elements are visible", async () => {
-      await expect(this.postJobButton).toBeVisible();
-      await expect(this.topCompaniesLink).toBeVisible();
+      await this.assertElementVisible(
+        this.postJobButton,
+        '"Post a job" button',
+      );
+      await this.assertElementVisible(
+        this.topCompaniesLink,
+        '"Top companies" link',
+      );
 
       for (const category of JOB_CATEGORIES) {
-        await expect(this.categoryLink(category)).toBeVisible();
+        await this.assertElementVisible(
+          this.categoryLink(category),
+          `"${category}" category link`,
+        );
       }
 
       for (const header of ["Company | Position", "Details", "Status"]) {
-        await expect(this.tableHeader(header)).toBeVisible();
+        await this.assertElementVisible(
+          this.tableHeader(header),
+          `"${header}" table header`,
+        );
       }
 
-      await expect(this.jobCards.first()).toBeVisible();
-      await expect(this.viewMoreButton).toBeVisible();
-      await expect(this.subscribeTitle).toBeVisible();
+      await this.assertElementVisible(this.jobCards.first(), "first job card");
+      await this.assertElementVisible(
+        this.viewMoreButton,
+        '"View more" button',
+      );
+      await this.assertElementVisible(
+        this.subscribeTitle,
+        "subscribe block title",
+      );
     });
   }
 

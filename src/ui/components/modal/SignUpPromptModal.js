@@ -16,13 +16,20 @@ export class SignUpPromptModal extends BaseComponent {
 
   async assertDisplayed({ title, message, action }) {
     await this.step(`Assert "${title}" modal is displayed`, async () => {
-      await expect(this.root).toBeVisible();
-      await expect(
+      await this.assertVisible();
+      await this.assertElementVisible(
         this.root.getByRole("heading", { name: title }),
-      ).toBeVisible();
-      await expect(this.root.getByText(message)).toBeVisible();
-      await expect(this.actionLink(action)).toBeVisible();
-      await expect(this.closeButton).toBeVisible();
+        `"${title}" heading`,
+      );
+      await this.assertElementVisible(
+        this.root.getByText(message),
+        "modal message",
+      );
+      await this.assertElementVisible(
+        this.actionLink(action),
+        `"${action}" action link`,
+      );
+      await this.assertElementVisible(this.closeButton, "close button");
     });
   }
 

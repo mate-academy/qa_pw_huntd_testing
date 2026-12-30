@@ -56,13 +56,33 @@ export class DeveloperPage extends BasePage {
       .first();
   }
 
+  async assertCardContains(card, pattern) {
+    await this.step(`Assert the card contains ${pattern}`, async () => {
+      await expect(card).toContainText(pattern);
+    });
+  }
+
+  async assertSkillTagAttached(card, skill) {
+    await this.step(`Assert the card has the "${skill}" skill`, async () => {
+      await expect(this.skillTag(card, skill)).toBeAttached();
+    });
+  }
+
   async assertCardInfo(card, skill) {
-    await expect(card).toContainText(/year/i);
-    await expect(card).toContainText(/\$\d/);
-    await expect(card).toContainText("Core technical skills");
-    await expect(this.skillTag(card, skill)).toBeAttached();
-    await expect(this.startChatButton(card)).toBeVisible();
-    await expect(this.showExperienceButton(card)).toBeVisible();
+    await this.step("Assert the candidate card information", async () => {
+      await this.assertCardContains(card, /year/i);
+      await this.assertCardContains(card, /\$\d/);
+      await this.assertCardContains(card, "Core technical skills");
+      await this.assertSkillTagAttached(card, skill);
+      await this.assertElementVisible(
+        this.startChatButton(card),
+        '"Start chat" button',
+      );
+      await this.assertElementVisible(
+        this.showExperienceButton(card),
+        '"Show experience" button',
+      );
+    });
   }
 
   async assertPageDisplayed(skill) {

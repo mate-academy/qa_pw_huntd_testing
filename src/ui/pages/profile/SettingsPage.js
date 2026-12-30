@@ -53,19 +53,31 @@ export class SettingsPage extends BasePage {
     });
   }
 
-  async assertSocialProfilesDisplayed() {
-    await this.step("Assert Social profiles page elements", async () => {
-      await expect(this.tab("Social profiles")).toBeVisible();
-      await expect(this.tab("Change password")).toBeVisible();
-      await expect(
-        this.page.getByText("Connect your social profiles to log in faster"),
-      ).toBeVisible();
-      for (const name of SOCIAL_PROVIDERS) {
-        await expect(this.page.getByText(`Sign in with ${name}`)).toBeVisible();
-      }
+  async assertConnectButtonsCount() {
+    await this.step('Assert the number of "Connect" buttons', async () => {
       await expect(
         this.page.getByRole("button", { name: /^connect$/i }),
       ).toHaveCount(SOCIAL_PROVIDERS.length);
+    });
+  }
+
+  async assertSocialProfilesDisplayed() {
+    await this.step("Assert Social profiles page elements", async () => {
+      await this.assertElementVisible(
+        this.tab("Social profiles"),
+        '"Social profiles" tab',
+      );
+      await this.assertElementVisible(
+        this.tab("Change password"),
+        '"Change password" tab',
+      );
+      await this.assertTextVisible(
+        "Connect your social profiles to log in faster",
+      );
+      for (const name of SOCIAL_PROVIDERS) {
+        await this.assertTextVisible(`Sign in with ${name}`);
+      }
+      await this.assertConnectButtonsCount();
     });
   }
 

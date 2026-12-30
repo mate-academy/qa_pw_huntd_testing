@@ -90,15 +90,24 @@ export class HeaderComponent extends BaseComponent {
     await expect(this.logoLink, "Huntd logo is visible").toBeVisible();
   }
 
+  async assertNavLinksAbsent() {
+    await this.step("Assert navigation links are not displayed", async () => {
+      await expect(this.nav.candidatesLink).toHaveCount(0);
+      await expect(this.nav.jobsLink).toHaveCount(0);
+      await expect(this.nav.chatsLink).toHaveCount(0);
+    });
+  }
+
   async assertWizardElementsOnly() {
     await this.step(
       'Assert header shows only "Huntd" logo and "Profile"',
       async () => {
-        await expect(this.root.locator("img, svg").first()).toBeVisible();
-        await expect(this.userMenu.profileButton).toBeVisible();
-        await expect(this.nav.candidatesLink).toHaveCount(0);
-        await expect(this.nav.jobsLink).toHaveCount(0);
-        await expect(this.nav.chatsLink).toHaveCount(0);
+        await this.assertElementVisible(
+          this.root.locator("img, svg").first(),
+          "logo",
+        );
+        await this.assertProfileButtonVisible();
+        await this.assertNavLinksAbsent();
       },
     );
   }

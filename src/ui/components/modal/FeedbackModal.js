@@ -34,14 +34,18 @@ export class FeedbackModal extends BaseComponent {
     await this.step(
       'Assert "Question / feedback" modal is displayed',
       async () => {
-        await expect(this.root).toBeVisible();
-        await expect(this.root.getByText("Question / feedback?")).toBeVisible();
-        await expect(
+        await this.assertVisible();
+        await this.assertElementVisible(
+          this.root.getByText("Question / feedback?"),
+          "modal title",
+        );
+        await this.assertElementVisible(
           this.root.getByText(/Got a question\? Have any feedback\?/),
-        ).toBeVisible();
-        await expect(this.field).toBeVisible();
-        await expect(this.sendButton).toBeVisible();
-        await expect(this.closeButton).toBeVisible();
+          "modal description",
+        );
+        await this.assertElementVisible(this.field, "feedback field");
+        await this.assertElementVisible(this.sendButton, '"Send" button');
+        await this.assertElementVisible(this.closeButton, "close button");
       },
     );
   }

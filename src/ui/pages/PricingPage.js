@@ -32,21 +32,28 @@ export class PricingPage extends BasePage {
     return this.faqItems.filter({ hasText: question }).first();
   }
 
+  async assertFaqQuestions() {
+    await this.step("Assert the FAQ questions", async () => {
+      await expect(this.faqQuestions).toHaveText(FAQ_QUESTIONS);
+    });
+  }
+
   async assertPricingDisplayed() {
     await this.step("Assert Pricing page is displayed", async () => {
       await this.assertTitleVisible();
-      await expect(this.page.getByText(/Success fee per hire/i)).toBeVisible();
-      await expect(
-        this.page.getByText(/one monthly salary \(one-time fee\)/i),
-      ).toBeVisible();
+      await this.assertTextVisible(/Success fee per hire/i);
+      await this.assertTextVisible(/one monthly salary \(one-time fee\)/i);
 
       for (const bullet of PRICING_BULLETS) {
-        await expect(this.page.getByText(bullet)).toBeVisible();
+        await this.assertTextVisible(bullet);
       }
 
-      await expect(this.seeEngineersLink).toBeVisible();
-      await expect(this.faqTitle).toBeVisible();
-      await expect(this.faqQuestions).toHaveText(FAQ_QUESTIONS);
+      await this.assertElementVisible(
+        this.seeEngineersLink,
+        '"See engineers" link',
+      );
+      await this.assertElementVisible(this.faqTitle, "FAQ title");
+      await this.assertFaqQuestions();
     });
   }
 

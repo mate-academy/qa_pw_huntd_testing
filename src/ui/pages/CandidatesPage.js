@@ -59,23 +59,21 @@ export class CandidatesPage extends BasePage {
   async assertFiltersVisible() {
     await this.step("Assert filters panel is visible", async () => {
       for (const label of FILTER_LABELS) {
-        await expect(
+        await this.assertElementVisible(
           this.filtersForm.getByText(label, { exact: true }).first(),
-        ).toBeVisible();
+          `"${label}" filter label`,
+        );
       }
-      await expect(
-        this.filtersForm.getByRole("button", { name: "Annual" }),
-      ).toBeVisible();
-      await expect(
-        this.filtersForm.getByRole("button", { name: "Monthly" }),
-      ).toBeVisible();
-      await expect(
-        this.filtersForm.getByRole("button", { name: "Timezone" }),
-      ).toBeVisible();
-      await expect(
-        this.filtersForm.getByRole("button", { name: "Country/city" }),
-      ).toBeVisible();
-      await expect(this.filtersForm.getByText("Show map")).toBeVisible();
+      for (const name of ["Annual", "Monthly", "Timezone", "Country/city"]) {
+        await this.assertElementVisible(
+          this.filtersForm.getByRole("button", { name }),
+          `"${name}" button`,
+        );
+      }
+      await this.assertElementVisible(
+        this.filtersForm.getByText("Show map"),
+        '"Show map" switch',
+      );
     });
   }
 

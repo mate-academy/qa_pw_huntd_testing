@@ -39,4 +39,10 @@ export class BaseComponent {
   }
 
   async assertOwnElementsVisible() {}
+
+  async assertElementVisible(locator, description) {
+    await this.step(`Assert ${description} is visible`, async () => {
+      await expect(locator).toBeVisible();
+    });
+  }
 }

@@ -66,16 +66,29 @@ export class FooterComponent extends BaseComponent {
     });
   }
 
+  async assertTopCompaniesBlock() {
+    await this.step('Assert the "Top 100 web3 companies" block', async () => {
+      await this.assertElementVisible(
+        this.root.getByText(/join the future/i),
+        '"Join the future" text',
+      );
+      await this.assertElementVisible(
+        this.root.getByRole("heading", { name: "Top 100 web3 companies" }),
+        '"Top 100 web3 companies" heading',
+      );
+      await this.assertElementVisible(
+        this.viewTop100Button,
+        '"View top 100" button',
+      );
+    });
+  }
+
   async assertDisplayed({ withTopCompanies = true } = {}) {
     await this.step("Assert footer is displayed with all blocks", async () => {
-      await expect(this.root).toBeVisible();
+      await this.assertVisible();
 
       if (withTopCompanies) {
-        await expect(this.root.getByText(/join the future/i)).toBeVisible();
-        await expect(
-          this.root.getByRole("heading", { name: "Top 100 web3 companies" }),
-        ).toBeVisible();
-        await expect(this.viewTop100Button).toBeVisible();
+        await this.assertTopCompaniesBlock();
       }
 
       for (const heading of [
@@ -83,9 +96,10 @@ export class FooterComponent extends BaseComponent {
         "Remote Web3 jobs",
         "Remote Web3 Salaries",
       ]) {
-        await expect(
+        await this.assertElementVisible(
           this.root.getByRole("heading", { name: heading, exact: true }),
-        ).toBeVisible();
+          `"${heading}" heading`,
+        );
       }
 
       for (const link of [
@@ -96,12 +110,16 @@ export class FooterComponent extends BaseComponent {
         "FAQs",
         "Pricing",
       ]) {
-        await expect(this.linkByName(link)).toBeVisible();
+        await this.assertElementVisible(
+          this.linkByName(link),
+          `"${link}" link`,
+        );
       }
 
-      await expect(
+      await this.assertElementVisible(
         this.root.getByText(`All rights reserved. ${new Date().getFullYear()}`),
-      ).toBeVisible();
+        "copyright text",
+      );
     });
   }
 }

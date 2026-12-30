@@ -128,4 +128,10 @@ export class BasePage {
       await expect(this.page.getByRole("link", { name })).toBeVisible();
     });
   }
+
+  async assertElementVisible(locator, description) {
+    await this.step(`Assert ${description} is visible`, async () => {
+      await expect(locator).toBeVisible();
+    });
+  }
 }
