@@ -73,58 +73,103 @@ export class ForCompaniesPage extends BasePage {
     );
   }
 
+  async assertCandidateCardsCount(count) {
+    await this.step(
+      `Assert ${count} candidate cards are displayed`,
+      async () => {
+        await expect(this.candidateCards).toHaveCount(count);
+      },
+    );
+  }
+
+  async assertCandidateCardContains(index, pattern) {
+    await this.step(
+      `Assert candidate card ${index + 1} contains ${pattern}`,
+      async () => {
+        await expect(this.candidateCards.nth(index)).toContainText(pattern);
+      },
+    );
+  }
+
+  async assertBenefitsVisible() {
+    await this.step("Assert the benefits are visible", async () => {
+      for (const benefit of BENEFITS) {
+        await this.assertTextVisible(benefit, { exact: true });
+      }
+    });
+  }
+
+  async assertHireButtonVisible(name) {
+    await this.step(`Assert "${name}" button is visible`, async () => {
+      await expect(this.hireButton(name)).toBeVisible();
+    });
+  }
+
   async assertAllSectionsVisible() {
     await this.step("Assert all page sections are visible", async () => {
       await this.assertTitleVisible();
       await this.header.assertSwitchActive("For companies");
       await this.assertContentVisible();
 
-      await expect(this.candidateCards).toHaveCount(3);
+      await this.assertCandidateCardsCount(3);
       for (let i = 0; i < 3; i++) {
-        const card = this.candidateCards.nth(i);
-        await expect(card).toContainText(/engineer/i);
-        await expect(card).toContainText(/years/i);
-        await expect(card).toContainText(/\$\d/);
+        await this.assertCandidateCardContains(i, /engineer/i);
+        await this.assertCandidateCardContains(i, /years/i);
+        await this.assertCandidateCardContains(i, /\$\d/);
       }
 
-      await expect(
-        this.page.getByText(/the hard thing about hard things/i),
-      ).toBeVisible();
+      await this.assertTextVisible(/the hard thing about hard things/i);
+      await this.assertBenefitsVisible();
 
-      for (const benefit of BENEFITS) {
-        await expect(
-          this.page.getByText(benefit, { exact: true }),
-        ).toBeVisible();
+      await this.assertTextVisible(
+        /What if you could hire top engineers in days, not months\?/,
+      );
+      await this.assertHireButtonVisible("Hire top engineers");
+
+      await this.assertTextVisible("Free platform with no risks", {
+        exact: true,
+      });
+      await this.assertHireButtonVisible("Hire now");
+    });
+  }
+
+  async assertCompareColumns() {
+    await this.step("Assert comparison table columns", async () => {
+      await expect(this.compareColumns).toHaveText(COMPARE_COLUMNS);
+    });
+  }
+
+  async assertCompareRowsCount() {
+    await this.step("Assert comparison table rows count", async () => {
+      await expect(this.compareRows).toHaveCount(COMPARE_ROWS.length);
+    });
+  }
+
+  async assertCompareRowName(index) {
+    await this.step(`Assert comparison row ${index + 1} name`, async () => {
+      await expect(this.compareRows.nth(index).locator("h4")).toHaveText(
+        COMPARE_ROWS[index],
+      );
+    });
+  }
+
+  async assertCompareRowCells(index) {
+    await this.step(`Assert comparison row ${index + 1} cells`, async () => {
+      const cells = this.compareRows.nth(index).locator("li");
+      await expect(cells).toHaveCount(COMPARE_COLUMNS.length);
+      for (let j = 0; j < COMPARE_COLUMNS.length; j++) {
+        await expect(cells.nth(j)).toHaveText(/\S/);
       }
-
-      await expect(
-        this.page.getByText(
-          /What if you could hire top engineers in days, not months\?/,
-        ),
-      ).toBeVisible();
-      await expect(this.hireButton("Hire top engineers")).toBeVisible();
-
-      await expect(
-        this.page.getByText("Free platform with no risks", { exact: true }),
-      ).toBeVisible();
-      await expect(this.hireButton("Hire now")).toBeVisible();
     });
   }
 
   async assertComparisonTable() {
     await this.step("Assert comparison table is displayed", async () => {
-      await expect(this.compareColumns).toHaveText(COMPARE_COLUMNS);
-      await expect(this.compareRows).toHaveCount(COMPARE_ROWS.length);
-
+      await this.assertCompareColumns();
+      await this.assertCompareRowsCount();
       for (let i = 0; i < COMPARE_ROWS.length; i++) {
-        const row = this.compareRows.nth(i);
-        await expect(row.locator("h4")).toHaveText(COMPARE_ROWS[i]);
-
-        const cells = row.locator("li");
-        await expect(cells).toHaveCount(COMPARE_COLUMNS.length);
-        for (let j = 0; j < COMPARE_COLUMNS.length; j++) {
-          await expect(cells.nth(j)).toHaveText(/\S/);
-        }
+        await this.assertCompareRowName(i);
+        await this.assertCompareRowCells(i);
       }
     });
   }

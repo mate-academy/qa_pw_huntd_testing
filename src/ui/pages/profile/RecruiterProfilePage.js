@@ -91,65 +91,6 @@ export class RecruiterProfilePage extends BasePage {
     });
   }
 
-  async assertContactsDisplayed() {
-    await this.step(
-      'Assert "Contact Information" page is displayed',
-      async () => {
-        await expect(
-          this.page.getByRole("heading", { name: "Contact Information" }),
-        ).toBeVisible();
-        await expect(
-          this.page.getByText(/can be viewed by a particular hiring manager/i),
-        ).toBeVisible();
-        await expect(this.page.getByText("Upload your photo")).toBeVisible();
-        await expect(
-          this.page.getByRole("textbox", {
-            name: /Wallet address to receive free NFT/,
-          }),
-        ).toBeVisible();
-        await expect(
-          this.page.getByRole("textbox", { name: "First name" }),
-        ).toBeVisible();
-        await expect(
-          this.page.getByRole("textbox", { name: "Last name" }),
-        ).toBeVisible();
-        await expect(
-          this.page.getByRole("textbox", { name: "Linkedin (optional)" }),
-        ).toBeVisible();
-        await expect(
-          this.page.getByRole("button", { name: "Save and continue" }),
-        ).toBeVisible();
-      },
-    );
-  }
-
-  async assertPerfectCandidateDisplayed() {
-    await this.step(
-      'Assert "Let\'s find your first engineers!" page is displayed',
-      async () => {
-        await expect(
-          this.page.getByRole("heading", {
-            name: /Let.s find your first engineers!/,
-          }),
-        ).toBeVisible();
-        await expect(
-          this.page.getByText(
-            /Describe your perfect engineer using filters below/i,
-          ),
-        ).toBeVisible();
-        await expect(this.filters.root).toBeVisible();
-        await this.filters.assertSwitchActive("Annual");
-        await expect(this.filters.switcher("Monthly")).toBeVisible();
-        await this.filters.assertSwitchActive("Timezone");
-        await expect(this.filters.switcher("Country/city")).toBeVisible();
-        await expect(this.filters.root.getByText("Show map")).toBeVisible();
-        await expect(this.filters.map).toBeVisible();
-        await expect(this.nextButton).toBeVisible();
-        await this.assertNextActive(false);
-      },
-    );
-  }
-
   async assertNextActive(active) {
     await this.step(
       `Assert "Next" button is ${active ? "active" : "inactive"}`,
@@ -188,28 +129,6 @@ export class RecruiterProfilePage extends BasePage {
     });
   }
 
-  async assertReachOutDisplayed() {
-    await this.step(
-      'Assert "Reach out to matching engineers" page is displayed',
-      async () => {
-        await expect(
-          this.page.getByText("Reach out to matching engineers"),
-        ).toBeVisible();
-        await expect(this.matchingCounter).toBeVisible();
-        await expect(this.page.getByRole("textbox").first()).toBeVisible();
-        await expect(this.page.getByText("Add to templates")).toBeVisible();
-        await expect(
-          this.page.getByRole("button", { name: "Send", exact: true }),
-        ).toBeVisible();
-        await expect(
-          this.page.getByRole("button", {
-            name: /Reach out to \d+ engineers? manually/i,
-          }),
-        ).toBeVisible();
-      },
-    );
-  }
-
   async openPerfectCandidate() {
     await this.step(
       'Open the "Let\'s find your first engineers!" page',
@@ -217,6 +136,107 @@ export class RecruiterProfilePage extends BasePage {
         await this.page.goto("/profile/perfect-candidate", {
           waitUntil: "domcontentloaded",
         });
+      },
+    );
+  }
+
+  async assertContactsDisplayed() {
+    await this.step(
+      'Assert "Contact Information" page is displayed',
+      async () => {
+        await this.assertHeadingVisible("Contact Information");
+        await this.assertTextVisible(
+          /can be viewed by a particular hiring manager/i,
+        );
+        await this.assertTextVisible("Upload your photo");
+        await this.assertTextboxVisible(/Wallet address to receive free NFT/);
+        await this.assertTextboxVisible("First name");
+        await this.assertTextboxVisible("Last name");
+        await this.assertTextboxVisible("Linkedin (optional)");
+        await this.assertButtonVisible("Save and continue");
+      },
+    );
+  }
+
+  async assertPerfectCandidateIntro() {
+    await this.step(
+      'Assert "Let\'s find your first engineers!" intro',
+      async () => {
+        await this.assertHeadingVisible(/Let.s find your first engineers!/);
+        await this.assertTextVisible(
+          /Describe your perfect engineer using filters below/i,
+        );
+      },
+    );
+  }
+
+  async assertFiltersPanelVisible() {
+    await this.step("Assert the filters panel is visible", async () => {
+      await expect(this.filters.root).toBeVisible();
+    });
+  }
+
+  async assertSwitcherVisible(name) {
+    await this.step(`Assert "${name}" switch is visible`, async () => {
+      await expect(this.filters.switcher(name)).toBeVisible();
+    });
+  }
+
+  async assertMapVisible() {
+    await this.step('Assert "Show map" and the map are visible', async () => {
+      await expect(this.filters.root.getByText("Show map")).toBeVisible();
+      await expect(this.filters.map).toBeVisible();
+    });
+  }
+
+  async assertNextButtonVisible() {
+    await this.step('Assert "Next" button is visible', async () => {
+      await expect(this.nextButton).toBeVisible();
+    });
+  }
+
+  async assertPerfectCandidateDisplayed() {
+    await this.step(
+      'Assert "Let\'s find your first engineers!" page is displayed',
+      async () => {
+        await this.assertPerfectCandidateIntro();
+        await this.assertFiltersPanelVisible();
+        await this.filters.assertSwitchActive("Annual");
+        await this.assertSwitcherVisible("Monthly");
+        await this.filters.assertSwitchActive("Timezone");
+        await this.assertSwitcherVisible("Country/city");
+        await this.assertMapVisible();
+        await this.assertNextButtonVisible();
+        await this.assertNextActive(false);
+      },
+    );
+  }
+
+  async assertMatchingCounterVisible() {
+    await this.step(
+      "Assert the matching engineers counter is visible",
+      async () => {
+        await expect(this.matchingCounter).toBeVisible();
+      },
+    );
+  }
+
+  async assertMessageFieldVisible() {
+    await this.step("Assert the message field is visible", async () => {
+      await expect(this.page.getByRole("textbox").first()).toBeVisible();
+    });
+  }
+
+  async assertReachOutDisplayed() {
+    await this.step(
+      'Assert "Reach out to matching engineers" page is displayed',
+      async () => {
+        await this.assertTextVisible("Reach out to matching engineers");
+        await this.assertMatchingCounterVisible();
+        await this.assertMessageFieldVisible();
+        await this.assertTextVisible("Add to templates");
+        await this.assertButtonVisible("Send", { exact: true });
+        await this.assertButtonVisible(/Reach out to \d+ engineers? manually/i);
       },
     );
   }
