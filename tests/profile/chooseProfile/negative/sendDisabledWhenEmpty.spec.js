@@ -1,4 +1,4 @@
-import { test, expect } from "../../../_fixtures/fixtures";
+import { test } from "../../../_fixtures/fixtures";
 
 test('TC-CHOOSE-SU-006: "Send" button is inactive with empty "Question / feedback" field', async ({
   signedInUser,
@@ -6,5 +6,5 @@ test('TC-CHOOSE-SU-006: "Send" button is inactive with empty "Question / feedbac
 }) => {
   await chooseProfilePage.open();
   await chooseProfilePage.clickHelp();
-  await expect(chooseProfilePage.feedback.sendButton).toBeDisabled();
+  await chooseProfilePage.feedback.assertSendDisabled();
 });

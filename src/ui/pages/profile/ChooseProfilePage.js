@@ -56,6 +56,12 @@ export class ChooseProfilePage extends BasePage {
     });
   }
 
+  async assertXPageOpened(target) {
+    await this.step("Assert X (Twitter) page is opened", async () => {
+      await expect(target).toHaveURL(/(x|twitter)\.com/);
+    });
+  }
+
   async clickHelp() {
     await this.step('Click "?" button', async () => {
       await this.helpButton.click();

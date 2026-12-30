@@ -1,4 +1,4 @@
-import { test, expect } from "../../../_fixtures/fixtures";
+import { test } from "../../../_fixtures/fixtures";
 
 test('TC-CHOOSE-SU-007: "Send" button is active after filling the "Question / feedback" field', async ({
   signedInUser,
@@ -7,5 +7,5 @@ test('TC-CHOOSE-SU-007: "Send" button is active after filling the "Question / fe
   await chooseProfilePage.open();
   await chooseProfilePage.clickHelp();
   await chooseProfilePage.feedback.fill("Test question");
-  await expect(chooseProfilePage.feedback.sendButton).toBeEnabled();
+  await chooseProfilePage.feedback.assertSendEnabled();
 });

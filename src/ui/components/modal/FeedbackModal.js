@@ -14,6 +14,18 @@ export class FeedbackModal extends BaseComponent {
     return this.root.getByRole("button", { name: "Send" });
   }
 
+  async assertSendDisabled() {
+    await this.step('Assert "Send" button is disabled', async () => {
+      await expect(this.sendButton).toBeDisabled();
+    });
+  }
+
+  async assertSendEnabled() {
+    await this.step('Assert "Send" button is enabled', async () => {
+      await expect(this.sendButton).toBeEnabled();
+    });
+  }
+
   get closeButton() {
     return this.root.getByRole("button").filter({ hasNotText: "Send" });
   }

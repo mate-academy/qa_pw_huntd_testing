@@ -75,9 +75,9 @@ export class RecruiterProfilePage extends BasePage {
     });
   }
 
-  async assertUrl(url) {
+  async assertUrl(url, timeout) {
     await this.step("Assert the page URL", async () => {
-      await expect(this.page).toHaveURL(url);
+      await expect(this.page).toHaveURL(url, { timeout });
     });
   }
 

@@ -1,4 +1,4 @@
-import { test, expect } from "../../../_fixtures/fixtures";
+import { test } from "../../../_fixtures/fixtures";
 
 test('TC-CHOOSE-SU-004: Open X (Twitter) page from the "Bonus" button', async ({
   page,
@@ -13,5 +13,5 @@ test('TC-CHOOSE-SU-004: Open X (Twitter) page from the "Bonus" button', async ({
   await chooseProfilePage.clickBonus();
   const popup = await popupPromise;
 
-  await expect(popup ?? page).toHaveURL(/(x|twitter)\.com/);
+  await chooseProfilePage.assertXPageOpened(popup ?? page);
 });

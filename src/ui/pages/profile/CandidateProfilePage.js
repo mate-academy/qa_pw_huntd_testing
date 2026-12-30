@@ -249,6 +249,15 @@ export class CandidateProfilePage extends BasePage {
     });
   }
 
+  async assertPositionValue(value) {
+    await this.step(
+      `Assert "Position" field has value "${value}"`,
+      async () => {
+        await expect(this.positionField).toHaveValue(value);
+      },
+    );
+  }
+
   async assertErrors(messages) {
     await this.step("Assert validation messages are displayed", async () => {
       for (const message of messages) {
