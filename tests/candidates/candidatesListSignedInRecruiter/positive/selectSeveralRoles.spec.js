@@ -1,4 +1,4 @@
-import { test, expect } from "../../../_fixtures/fixtures";
+import { test } from "../../../_fixtures/fixtures";
 
 test("TC-CAND-RSU-012: Select several roles and remove one", async ({
   signedInRecruiter,
@@ -15,5 +15,5 @@ test("TC-CAND-RSU-012: Select several roles and remove one", async ({
   await filters.removeChip("QA");
   await filters.assertNoChip("QA");
   await filters.assertChip("Backend");
-  await expect(filters.clearButton).toBeVisible();
+  await filters.assertClearButtonVisible();
 });

@@ -78,4 +78,10 @@ export class SignInPage extends BaseAuthPage {
       return target;
     });
   }
+
+  async assertSocialPageOpened(target, provider) {
+    await this.step(`Assert ${provider.name} page is opened`, async () => {
+      await expect(target).toHaveURL(provider.domain);
+    });
+  }
 }

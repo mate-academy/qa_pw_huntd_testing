@@ -73,4 +73,10 @@ export class BasePage {
       await this.page.goBack();
     });
   }
+
+  async assertUrlMatches(pattern) {
+    await this.step(`Assert URL matches ${pattern}`, async () => {
+      await expect(this.page).toHaveURL(pattern);
+    });
+  }
 }

@@ -1,4 +1,4 @@
-import { test, expect } from "../../../_fixtures/fixtures";
+import { test } from "../../../_fixtures/fixtures";
 
 test("TC-ACC-SU-003: User stays signed in after page reload", async ({
   page,
@@ -10,9 +10,8 @@ test("TC-ACC-SU-003: User stays signed in after page reload", async ({
   await page.reload({ waitUntil: "domcontentloaded" });
 
   await jobsPage.header.assertSignedIn();
-  await expect(jobsPage.header.nav.candidatesLink).toBeVisible();
-  await expect(jobsPage.header.nav.jobsLink).toBeVisible();
-  await expect(jobsPage.header.nav.chatsLink).toBeVisible();
+  await jobsPage.header.assertNavLinksVisible();
+  await jobsPage.header.assertChatsLinkVisible();
 
   await chatsPage.open();
   await chatsPage.assertOpened();

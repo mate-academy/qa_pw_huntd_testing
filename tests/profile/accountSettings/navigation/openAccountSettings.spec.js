@@ -1,12 +1,12 @@
-import { test, expect } from "../../../_fixtures/fixtures";
+import { test } from "../../../_fixtures/fixtures";
 
 test('TC-SET-SU-001: Open "Account settings" from the Profile menu', async ({
-  page,
   signedInCandidate,
   jobsPage,
+  settingsPage,
 }) => {
   await jobsPage.open();
   await jobsPage.header.userMenu.clickProfile();
   await jobsPage.header.userMenu.clickOption("Account settings");
-  await expect(page).toHaveURL(/\/settings\/social-profiles/);
+  await settingsPage.assertUrlMatches(/\/settings\/social-profiles/);
 });

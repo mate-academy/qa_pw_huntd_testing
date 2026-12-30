@@ -88,6 +88,14 @@ export class CandidatesPage extends BasePage {
     );
   }
 
+  async assertNoCandidateCards() {
+    await this.step("Assert candidate cards are not displayed", async () => {
+      await expect(
+        this.page.locator('[class*="CandidateProfileCard"]'),
+      ).toHaveCount(0);
+    });
+  }
+
   async hoverFilters() {
     await this.step("Hover over the filters panel", async () => {
       await this.filtersPanel.hover();

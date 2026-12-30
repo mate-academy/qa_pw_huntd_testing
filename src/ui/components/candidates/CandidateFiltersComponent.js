@@ -210,6 +210,27 @@ export class CandidateFiltersComponent extends BaseComponent {
     });
   }
 
+  async clickOption(text) {
+    await this.step(`Click "${text}" option`, async () => {
+      await this.options.filter({ hasText: new RegExp(`^${text}$`) }).click();
+    });
+  }
+
+  async assertSaveButtonVisible() {
+    await this.step(
+      'Assert "Save filters & subscribe" button is visible',
+      async () => {
+        await expect(this.saveButton).toBeVisible();
+      },
+    );
+  }
+
+  async assertClearButtonVisible() {
+    await this.step('Assert "Clear filters" button is visible', async () => {
+      await expect(this.clearButton).toBeVisible();
+    });
+  }
+
   async salaryValues() {
     const text = await this.salaryRange.innerText();
     const [min, max] = text.match(/\d+/g).map(Number);

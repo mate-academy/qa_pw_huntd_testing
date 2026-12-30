@@ -1,7 +1,6 @@
-import { test, expect } from "../../../_fixtures/fixtures";
+import { test } from "../../../_fixtures/fixtures";
 
 test("TC-CAND-RSU-010: Switch location filter between Timezone and Country/city", async ({
-  page,
   signedInRecruiter,
   candidatesPage,
 }) => {
@@ -16,7 +15,7 @@ test("TC-CAND-RSU-010: Switch location filter between Timezone and Country/city"
   await filters.assertSwitchActive("Country/city");
   await filters.assertPlaceholder("Select city or country");
   await filters.assertTimezoneRangeShown(false);
-  await expect(page).toHaveURL(/candidateLocation=city-country/);
+  await candidatesPage.assertUrlMatches(/candidateLocation=city-country/);
 
   await filters.clickSwitcher("Timezone");
   await filters.assertSwitchActive("Timezone");
