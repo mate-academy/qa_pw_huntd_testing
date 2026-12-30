@@ -79,4 +79,19 @@ export class BasePage {
       await expect(this.page).toHaveURL(pattern);
     });
   }
+
+  async assertTargetPageUrl(target, pattern) {
+    await this.step(
+      `Assert the opened page URL matches ${pattern}`,
+      async () => {
+        await expect(target).toHaveURL(pattern);
+      },
+    );
+  }
+
+  async assertTextHidden(text) {
+    await this.step(`Assert "${text}" text is not displayed`, async () => {
+      await expect(this.page.getByText(text)).toBeHidden();
+    });
+  }
 }

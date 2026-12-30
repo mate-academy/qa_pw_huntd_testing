@@ -48,4 +48,16 @@ export class SignUpPage extends BaseAuthPage {
       await this.signInLink.click();
     });
   }
+
+  async assertQueryParams(params) {
+    await this.step("Assert Sign up page URL query parameters", async () => {
+      await expect(this.page).toHaveURL(
+        (url) =>
+          url.pathname === "/sign-up" &&
+          Object.entries(params).every(
+            ([key, value]) => url.searchParams.get(key) === value,
+          ),
+      );
+    });
+  }
 }

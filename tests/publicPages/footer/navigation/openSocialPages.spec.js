@@ -1,5 +1,4 @@
 import { test } from "../../../_fixtures/fixtures";
-import { expect } from "@playwright/test";
 import { SOCIAL_LINKS } from "../../../../src/ui/constants/footerLinks";
 
 for (const { name, domain } of SOCIAL_LINKS) {
@@ -13,6 +12,6 @@ for (const { name, domain } of SOCIAL_LINKS) {
     await homePage.footer.clickSocialLink(name);
     const popup = await popupPromise;
 
-    await expect(popup).toHaveURL(domain);
+    await homePage.assertTargetPageUrl(popup, domain);
   });
 }

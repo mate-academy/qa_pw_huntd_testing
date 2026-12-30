@@ -1,9 +1,8 @@
-import { test, expect } from "../../../_fixtures/fixtures";
+import { test } from "../../../_fixtures/fixtures";
 import { UserBuilder } from "../../../../src/common/testData/builders/UserBuilder";
 import { WRONG_EMAIL } from "../../../../src/ui/constants/authErrorMessages";
 
 test('TC-HOME-NSU-005: Get offers without @ in the "Email" field', async ({
-  page,
   homePage,
 }) => {
   const user = new UserBuilder().withEmailWithoutAt().build();
@@ -16,5 +15,5 @@ test('TC-HOME-NSU-005: Get offers without @ in the "Email" field', async ({
   await homePage.assertBrowserEmailMessage(
     "Please include an '@' in the email address",
   );
-  await expect(page.getByText(WRONG_EMAIL)).toBeHidden();
+  await homePage.assertTextHidden(WRONG_EMAIL);
 });

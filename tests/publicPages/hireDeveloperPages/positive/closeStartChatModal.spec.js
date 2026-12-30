@@ -1,4 +1,4 @@
-import { test, expect } from "../../../_fixtures/fixtures";
+import { test } from "../../../_fixtures/fixtures";
 import { DeveloperPage } from "../../../../src/ui/pages/DeveloperPage";
 import { SIGN_UP_PROMPTS } from "../../../../src/ui/constants/signUpPrompts";
 
@@ -14,12 +14,12 @@ test(`TC-DEV-NSU-004: Close "Let's create a profile" modal`, async ({
 
   await modal.clickClose();
   await modal.assertClosed();
-  await expect(page).toHaveURL(/\/developers\/solidity$/);
+  await developerPage.assertUrlMatches(/\/developers\/solidity$/);
 
   await developerPage.clickStartChat();
   await modal.assertDisplayed(SIGN_UP_PROMPTS.START_CHAT);
 
   await modal.pressEscape();
   await modal.assertClosed();
-  await expect(page).toHaveURL(/\/developers\/solidity$/);
+  await developerPage.assertUrlMatches(/\/developers\/solidity$/);
 });

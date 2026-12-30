@@ -1,4 +1,4 @@
-import { test, expect } from "../../../_fixtures/fixtures";
+import { test } from "../../../_fixtures/fixtures";
 import { SOCIAL_PROVIDERS } from "../../../../src/ui/constants/socialProviders";
 
 const HOME_IDS = {
@@ -15,6 +15,6 @@ for (const provider of SOCIAL_PROVIDERS) {
     await homePage.assertSocialButtonVisible(provider);
 
     const target = await homePage.openSocialProvider(provider);
-    await expect(target).toHaveURL(provider.domain);
+    await homePage.assertTargetPageUrl(target, provider.domain);
   });
 }

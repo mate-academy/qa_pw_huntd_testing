@@ -1,4 +1,4 @@
-import { test, expect } from "../../../_fixtures/fixtures";
+import { test } from "../../../_fixtures/fixtures";
 import { SOCIAL_SIGN_UP } from "../../../../src/ui/constants/footerLinks";
 
 for (const { id, provider, name, domain } of SOCIAL_SIGN_UP) {
@@ -7,12 +7,12 @@ for (const { id, provider, name, domain } of SOCIAL_SIGN_UP) {
     homePage,
   }) => {
     await homePage.open();
-    await expect(homePage.socialButton(provider)).toBeVisible();
+    await homePage.assertSocialButtonVisible({ name, icon: provider });
 
     const popupPromise = page.waitForEvent("popup");
     await homePage.clickSocialButton(provider);
     const popup = await popupPromise;
 
-    await expect(popup).toHaveURL(domain);
+    await homePage.assertTargetPageUrl(popup, domain);
   });
 }

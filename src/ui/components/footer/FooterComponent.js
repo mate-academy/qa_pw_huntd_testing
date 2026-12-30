@@ -36,6 +36,26 @@ export class FooterComponent extends BaseComponent {
     });
   }
 
+  async assertLinkHref(name, href) {
+    await this.step(`Assert "${name}" link points to ${href}`, async () => {
+      await expect(this.linkByName(name)).toHaveAttribute("href", href);
+    });
+  }
+
+  async assertLinkOpensInNewTab(name) {
+    await this.step(`Assert "${name}" link opens in a new tab`, async () => {
+      await expect(this.linkByName(name)).toHaveAttribute("target", "_blank");
+    });
+  }
+
+  async assertPdfAvailable(path) {
+    await this.step(`Assert ${path} is an available PDF document`, async () => {
+      const response = await this.page.request.get(path);
+      expect(response.status()).toBe(200);
+      expect(response.headers()["content-type"]).toContain("application/pdf");
+    });
+  }
+
   socialLink(title) {
     return this.root.getByTitle(title, { exact: true });
   }
