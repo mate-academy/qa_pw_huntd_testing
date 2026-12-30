@@ -357,4 +357,10 @@ export class HomePage extends BasePage {
       }
     });
   }
+
+  async assertHotJobsCount(count) {
+    await this.step(`Assert ${count} hot jobs are displayed`, async () => {
+      await expect(this.hotJobCards).toHaveCount(count);
+    });
+  }
 }

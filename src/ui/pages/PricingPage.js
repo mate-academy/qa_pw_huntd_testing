@@ -88,4 +88,15 @@ export class PricingPage extends BasePage {
       await expect(this.faqTitle).toBeInViewport();
     });
   }
+
+  async assertSeeEngineersLinkVisible() {
+    await this.assertElementVisible(
+      this.seeEngineersLink,
+      '"See engineers" link',
+    );
+  }
+
+  async assertFaqTitleVisible() {
+    await this.assertElementVisible(this.faqTitle, "FAQ title");
+  }
 }

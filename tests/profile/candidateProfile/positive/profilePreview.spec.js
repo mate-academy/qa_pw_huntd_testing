@@ -6,7 +6,11 @@ test("TC-CPROF-SU-010: Candidate profile preview is displayed", async ({
   candidateProfilePage,
 }) => {
   await candidateProfilePage.openPreview();
-  await candidateProfilePage.assertPreviewDisplayed(
+  await candidateProfilePage.assertPreviewSummary(PROFILE_DATA);
+  await candidateProfilePage.assertPreviewStatus();
+  await candidateProfilePage.assertPreviewSkillsAndRoles(PROFILE_DATA);
+  await candidateProfilePage.assertPreviewWorkplace(PROFILE_DATA);
+  await candidateProfilePage.assertPreviewContacts(
     PROFILE_DATA,
     activeCandidate.email,
   );
