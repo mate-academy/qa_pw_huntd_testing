@@ -64,4 +64,23 @@ export class TopCompaniesPage extends BasePage {
       }).toPass({ timeout: 30000 });
     });
   }
+
+  async assertCompanyUrl(slug) {
+    await this.step(`Assert URL is the "${slug}" company page`, async () => {
+      await expect(this.page).toHaveURL(new RegExp(`/jobs/company/${slug}`));
+    });
+  }
+
+  async assertCompanyHeading(companyName) {
+    await this.step(
+      `Assert "${companyName}" jobs heading is visible`,
+      async () => {
+        await expect(
+          this.page.getByRole("heading", {
+            name: new RegExp(`Web3 jobs at ${companyName}`, "i"),
+          }),
+        ).toBeVisible();
+      },
+    );
+  }
 }

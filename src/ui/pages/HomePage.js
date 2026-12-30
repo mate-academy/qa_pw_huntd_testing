@@ -231,14 +231,41 @@ export class HomePage extends BasePage {
     });
   }
 
+  async assertAppPromoVisible() {
+    await this.step(
+      'Assert "Stay in touch via the Huntd App" text is visible',
+      async () => {
+        await expect(
+          this.page.getByText(/Stay in touch via the Huntd App/i),
+        ).toBeVisible();
+      },
+    );
+  }
+
+  async assertEmailInputHidden() {
+    await this.step('Assert "Email" input is hidden', async () => {
+      await expect(this.emailInput).toBeHidden();
+    });
+  }
+
+  async assertGetOffersButtonHidden() {
+    await this.step('Assert "Get offers" button is hidden', async () => {
+      await expect(this.getOffersButton).toBeHidden();
+    });
+  }
+
+  async assertNoSocialButtons() {
+    await this.step("Assert there are no social sign in buttons", async () => {
+      await expect(this.socialButtons).toHaveCount(0);
+    });
+  }
+
   async assertSignedInElementsVisible() {
     await this.step("Assert Home page for a signed in user", async () => {
-      await expect(
-        this.page.getByText(/Stay in touch via the Huntd App/i),
-      ).toBeVisible();
-      await expect(this.emailInput).toBeHidden();
-      await expect(this.getOffersButton).toBeHidden();
-      await expect(this.socialButtons).toHaveCount(0);
+      await this.assertAppPromoVisible();
+      await this.assertEmailInputHidden();
+      await this.assertGetOffersButtonHidden();
+      await this.assertNoSocialButtons();
       await this.assertHowItWorks();
     });
   }

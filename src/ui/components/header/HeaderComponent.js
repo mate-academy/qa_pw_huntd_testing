@@ -60,25 +60,6 @@ export class HeaderComponent extends BaseComponent {
     });
   }
 
-  async assertGuestElementsVisible() {
-    await this.step(
-      "Assert header elements for not signed in user",
-      async () => {
-        await expect(this.logoLink).toBeVisible();
-        await expect(this.forCompaniesSwitch).toBeVisible();
-        await expect(this.forEngineersSwitch).toBeVisible();
-        await expect(this.nav.candidatesLink).toBeVisible();
-        await expect(this.nav.jobsLink).toBeVisible();
-        await expect(
-          this.root.getByRole("link", { name: /^sign in$/i }),
-        ).toBeVisible();
-        await expect(
-          this.root.getByRole("link", { name: /^sign up$/i }),
-        ).toBeVisible();
-      },
-    );
-  }
-
   async clickLogo() {
     await this.step(`Click "Logo"`, async () => {
       await this.logoLink.click();
@@ -109,17 +90,6 @@ export class HeaderComponent extends BaseComponent {
     await expect(this.logoLink, "Huntd logo is visible").toBeVisible();
   }
 
-  async assertSignedInElementsVisible() {
-    await this.step("Assert header elements for signed in user", async () => {
-      await expect(this.logoLink).toBeVisible();
-      await expect(this.nav.candidatesLink).toBeVisible();
-      await expect(this.nav.jobsLink).toBeVisible();
-      await expect(this.nav.chatsLink).toBeVisible();
-      await expect(this.userMenu.profileButton).toBeVisible();
-      await expect(this.guestActions.root).toBeHidden();
-    });
-  }
-
   async assertWizardElementsOnly() {
     await this.step(
       'Assert header shows only "Huntd" logo and "Profile"',
@@ -131,5 +101,91 @@ export class HeaderComponent extends BaseComponent {
         await expect(this.nav.chatsLink).toHaveCount(0);
       },
     );
+  }
+
+  async assertLogoVisible() {
+    await this.step("Assert logo is visible", async () => {
+      await expect(this.logoLink).toBeVisible();
+    });
+  }
+
+  async assertSwitchesVisible() {
+    await this.step(
+      'Assert "For companies" and "For engineers" switches are visible',
+      async () => {
+        await expect(this.forCompaniesSwitch).toBeVisible();
+        await expect(this.forEngineersSwitch).toBeVisible();
+      },
+    );
+  }
+
+  async assertNavLinksVisible() {
+    await this.step(
+      'Assert "Candidates" and "Jobs" links are visible',
+      async () => {
+        await expect(this.nav.candidatesLink).toBeVisible();
+        await expect(this.nav.jobsLink).toBeVisible();
+      },
+    );
+  }
+
+  async assertChatsLinkVisible() {
+    await this.step('Assert "Chats" link is visible', async () => {
+      await expect(this.nav.chatsLink).toBeVisible();
+    });
+  }
+
+  async assertSignInLinkVisible() {
+    await this.step('Assert "Sign in" link is visible', async () => {
+      await expect(
+        this.root.getByRole("link", { name: /^sign in$/i }),
+      ).toBeVisible();
+    });
+  }
+
+  async assertSignUpLinkVisible() {
+    await this.step('Assert "Sign up" link is visible', async () => {
+      await expect(
+        this.root.getByRole("link", { name: /^sign up$/i }),
+      ).toBeVisible();
+    });
+  }
+
+  async assertProfileButtonVisible() {
+    await this.step('Assert "Profile" button is visible', async () => {
+      await expect(this.userMenu.profileButton).toBeVisible();
+    });
+  }
+
+  async assertGuestActionsHidden() {
+    await this.step(
+      'Assert "Sign in" and "Sign up" buttons are hidden',
+      async () => {
+        await expect(this.guestActions.root).toBeHidden();
+      },
+    );
+  }
+
+  async assertGuestElementsVisible() {
+    await this.step(
+      "Assert header elements for not signed in user",
+      async () => {
+        await this.assertLogoVisible();
+        await this.assertSwitchesVisible();
+        await this.assertNavLinksVisible();
+        await this.assertSignInLinkVisible();
+        await this.assertSignUpLinkVisible();
+      },
+    );
+  }
+
+  async assertSignedInElementsVisible() {
+    await this.step("Assert header elements for signed in user", async () => {
+      await this.assertLogoVisible();
+      await this.assertNavLinksVisible();
+      await this.assertChatsLinkVisible();
+      await this.assertProfileButtonVisible();
+      await this.assertGuestActionsHidden();
+    });
   }
 }

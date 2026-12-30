@@ -5,5 +5,9 @@ test("TC-HOME-SU-001: Home page is displayed for signed in user", async ({
   homePage,
 }) => {
   await homePage.open();
-  await homePage.assertSignedInElementsVisible();
+  await homePage.assertAppPromoVisible();
+  await homePage.assertEmailInputHidden();
+  await homePage.assertGetOffersButtonHidden();
+  await homePage.assertNoSocialButtons();
+  await homePage.assertHowItWorks();
 });
